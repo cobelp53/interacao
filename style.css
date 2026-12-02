@@ -202,6 +202,14 @@ body {
 
 }
 
+.btn-galeria {
+    background: linear-gradient(
+        135deg,
+        #5b21b6,
+        #9333ea
+    );
+}
+
 /* Efeito de clique/toque (Feedback visual para o usuário) */
 .btn:active {
     transform: scale(0.96);
