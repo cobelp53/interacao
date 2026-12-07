@@ -3,54 +3,99 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cine & Hospedagem - Links Úteis</title>
-    <link rel="stylesheet" href="style.css">
+    <title>COBEL P-53 — Portal de Interação</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Importando a fonte Amatic SC do Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@400;700&display=swap" rel="stylesheet">
-
-<!-- O seu estilo vem logo abaixo -->
-<link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=2.0">
 </head>
 <body>
 
     <div class="container">
         <header class="banner-container">
             <img src="imagens/painelinteracao.jpg" alt="Banner de Boas-Vindas" class="main-banner">
+            <div class="banner-fade" aria-hidden="true"></div>
         </header>
 
         <main class="links-section">
-            <h2>Sejam bem-vindos a P-53</h2>
-            <p>Escolha uma das opções abaixo para participar:</p>
+            <h2>Sejam bem-vindos à P-53</h2>
+            <p class="subtitulo">Escolha uma das opções abaixo para participar:</p>
+
+            <!-- Bargraph ao vivo da Fila do Refeitório (aparece automaticamente quando o sensor está ativo) -->
+            <div id="interacao-fila-card" class="fila-card" style="display:none;" aria-live="polite">
+                <div class="fila-topo">
+                    <span class="fila-titulo">
+                        <span class="fila-dot" aria-hidden="true"></span>
+                        <span>🍽️ Fila do Refeitório</span>
+                    </span>
+                    <span id="interacao-fila-qtd" class="fila-qtd">0</span>
+                </div>
+                <div id="interacao-fila-bargraph" class="fila-bargraph" aria-hidden="true">
+                    <span class="fila-bar-seg"></span>
+                    <span class="fila-bar-seg"></span>
+                    <span class="fila-bar-seg"></span>
+                    <span class="fila-bar-seg"></span>
+                    <span class="fila-bar-seg"></span>
+                    <span class="fila-bar-seg"></span>
+                    <span class="fila-bar-seg"></span>
+                    <span class="fila-bar-seg"></span>
+                    <span class="fila-bar-seg"></span>
+                    <span class="fila-bar-seg"></span>
+                </div>
+                <div class="fila-rodape">
+                    <span id="interacao-fila-status" class="fila-status">Sem fila no momento</span>
+                    <span id="interacao-fila-tempo" class="fila-tempo"></span>
+                </div>
+            </div>
 
             <div class="button-list">
 
                 <a href="https://cobelp53.github.io/dashboard/" target="_blank" class="btn btn-cobel">
-                    <i class="fa-solid fa-gauge-high"></i>
-                    <span>Painel de informações</span>
-                </a>
-                <a href="https://forms.gle/qwL6BojTyCedSP1E7" target="_blank" class="btn btn-cinema">
-                    <i class="fa-solid fa-film"></i>
-                    <span>Votação do Cine Pipoca</span>
+                    <span class="btn-icon"><i class="fa-solid fa-gauge-high"></i></span>
+                    <span class="btn-label">
+                        <strong>Painel de Informações</strong>
+                        <small>Voos, clima, programação e destaques</small>
+                    </span>
+                    <i class="fa-solid fa-chevron-right btn-arrow" aria-hidden="true"></i>
                 </a>
 
-                <a href="https://forms.office.com/Pages/ResponsePage.aspx?id=QWJvW1ea5EuOUB36cueaV7-gZajsPXNCm1V3cA01PN9UMzBIWkJMRTFRVExMUUVIODdWRUNNNzI3TiQlQCN0PWcu&origin=QRCode" target="_blank" class="btn btn-hotel">
-                    <i class="fa-solid fa-hotel"></i>
-                    <span>Avaliação da Hotelaria</span>
+                <a href="https://forms.gle/qwL6BojTyCedSP1E7" target="_blank" class="btn btn-cinema">
+                    <span class="btn-icon"><i class="fa-solid fa-film"></i></span>
+                    <span class="btn-label">
+                        <strong>Votação do Cine Pipoca</strong>
+                        <small>Escolha o filme da próxima sessão</small>
+                    </span>
+                    <i class="fa-solid fa-chevron-right btn-arrow" aria-hidden="true"></i>
                 </a>
 
                 <a id="btn-galeria-fotos" href="https://photos.app.goo.gl/qCg7F1HDynM1cPFw6" target="_blank" class="btn btn-galeria">
-                    <i class="fa-solid fa-images"></i>
-                    <span>Galeria de Fotos</span>
+                    <span class="btn-icon"><i class="fa-solid fa-images"></i></span>
+                    <span class="btn-label">
+                        <strong>Galeria de Fotos</strong>
+                        <small>Momentos e registros a bordo</small>
+                    </span>
+                    <i class="fa-solid fa-chevron-right btn-arrow" aria-hidden="true"></i>
+                </a>
+
+                <a href="https://forms.office.com/Pages/ResponsePage.aspx?id=QWJvW1ea5EuOUB36cueaV7-gZajsPXNCm1V3cA01PN9UMzBIWkJMRTFRVExMUUVIODdWRUNNNzI3TiQlQCN0PWcu&origin=QRCode" target="_blank" class="btn btn-hotel">
+                    <span class="btn-icon"><i class="fa-solid fa-hotel"></i></span>
+                    <span class="btn-label">
+                        <strong>Avaliação da Hotelaria</strong>
+                        <small>Envie sua opinião sobre os serviços</small>
+                    </span>
+                    <i class="fa-solid fa-chevron-right btn-arrow" aria-hidden="true"></i>
                 </a>
 
                 <a href="https://chat.whatsapp.com/FXOIekYQT9AJjZYmLCZxVd?s=hd&p=i&ilr=4" target="_blank" class="btn btn-whatsapp">
-                    <i class="fa-brands fa-whatsapp"></i>
-                    <span>Fale com a Comissão</span>
+                    <span class="btn-icon"><i class="fa-brands fa-whatsapp"></i></span>
+                    <span class="btn-label">
+                        <strong>Fale com a Comissão</strong>
+                        <small>Grupo oficial da COBEL P-53</small>
+                    </span>
+                    <i class="fa-solid fa-chevron-right btn-arrow" aria-hidden="true"></i>
                 </a>
-                
+
             </div>
         </main>
 
@@ -59,6 +104,6 @@
         </footer>
     </div>
 
-    <script src="script.js"></script>
+    <script src="script.js?v=2.0"></script>
 </body>
 </html>
