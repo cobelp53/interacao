@@ -27,6 +27,7 @@ body {
     background: linear-gradient(180deg, #0d1f18 0%, #0b191d 48%, #071314 100%);
     box-shadow: 0 0 40px rgba(0, 0, 0, 0.55), 0 0 28px rgba(34, 197, 94, 0.14);
     overflow: hidden;
+    z-index: 2;
 }
 
 .container::before {
@@ -178,14 +179,8 @@ body {
     font-size: 0.78rem;
 }
 
-.fila-status {
-    color: #e2e8f0;
-    font-weight: 600;
-}
-
-.fila-tempo {
-    color: #94a3b8;
-}
+.fila-status { color: #e2e8f0; font-weight: 600; }
+.fila-tempo { color: #94a3b8; }
 
 .fila-card.nivel-livre { border-left-color: #22c55e; }
 .fila-card.nivel-livre .fila-dot { background: #22c55e; box-shadow: 0 0 8px rgba(34, 197, 94, 0.75); }
@@ -233,25 +228,20 @@ body {
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
     border: 1px solid rgba(255, 255, 255, 0.16);
-    box-shadow:
-        0 8px 22px rgba(0, 0, 0, 0.32),
-        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.16);
     transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
 }
 
 .btn:hover {
     transform: translateY(-3px);
     border-color: rgba(255, 255, 255, 0.32);
-    box-shadow:
-        0 14px 28px rgba(0, 0, 0, 0.42),
-        inset 0 1px 0 rgba(255, 255, 255, 0.24);
+    box-shadow: 0 14px 28px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.24);
 }
 
 .btn:active {
     transform: scale(0.975);
 }
 
-/* Reflexo suave ao passar o mouse */
 .btn::before {
     content: "";
     position: absolute;
@@ -265,9 +255,7 @@ body {
     pointer-events: none;
 }
 
-.btn:hover::before {
-    left: 140%;
-}
+.btn:hover::before { left: 140%; }
 
 .btn-icon {
     width: 44px;
@@ -313,43 +301,95 @@ body {
     transition: transform 0.2s ease, color 0.2s ease;
 }
 
-.btn:hover .btn-arrow {
-    transform: translateX(3px);
-    color: #ffffff;
-}
+.btn:hover .btn-arrow { transform: translateX(3px); color: #ffffff; }
 
 /* Paleta translúcida por categoria */
-.btn-cobel {
-    background: linear-gradient(135deg, rgba(202, 138, 4, 0.34), rgba(234, 179, 8, 0.18));
-    border-color: rgba(250, 204, 21, 0.32);
-}
+.btn-cobel { background: linear-gradient(135deg, rgba(202, 138, 4, 0.34), rgba(234, 179, 8, 0.18)); border-color: rgba(250, 204, 21, 0.32); }
 .btn-cobel .btn-icon { color: #fde047; background: rgba(250, 204, 21, 0.18); }
 
-.btn-cinema {
-    background: linear-gradient(135deg, rgba(185, 28, 28, 0.36), rgba(239, 68, 68, 0.18));
-    border-color: rgba(248, 113, 113, 0.32);
-}
+.btn-cinema { background: linear-gradient(135deg, rgba(185, 28, 28, 0.36), rgba(239, 68, 68, 0.18)); border-color: rgba(248, 113, 113, 0.32); }
 .btn-cinema .btn-icon { color: #fca5a5; background: rgba(239, 68, 68, 0.2); }
 
-.btn-galeria {
-    background: linear-gradient(135deg, rgba(126, 34, 206, 0.36), rgba(168, 85, 247, 0.18));
-    border-color: rgba(192, 132, 252, 0.34);
-}
+.btn-galeria { background: linear-gradient(135deg, rgba(126, 34, 206, 0.36), rgba(168, 85, 247, 0.18)); border-color: rgba(192, 132, 252, 0.34); }
 .btn-galeria .btn-icon { color: #e9d5ff; background: rgba(168, 85, 247, 0.22); }
 
-.btn-hotel {
-    background: linear-gradient(135deg, rgba(3, 105, 161, 0.36), rgba(56, 189, 248, 0.18));
-    border-color: rgba(125, 211, 252, 0.32);
-}
+.btn-hotel { background: linear-gradient(135deg, rgba(3, 105, 161, 0.36), rgba(56, 189, 248, 0.18)); border-color: rgba(125, 211, 252, 0.32); }
 .btn-hotel .btn-icon { color: #bae6fd; background: rgba(56, 189, 248, 0.2); }
 
-.btn-whatsapp {
-    background: linear-gradient(135deg, rgba(21, 128, 61, 0.38), rgba(34, 197, 94, 0.18));
-    border-color: rgba(74, 222, 128, 0.34);
-}
+.btn-whatsapp { background: linear-gradient(135deg, rgba(21, 128, 61, 0.38), rgba(34, 197, 94, 0.18)); border-color: rgba(74, 222, 128, 0.34); }
 .btn-whatsapp .btn-icon { color: #86efac; background: rgba(34, 197, 94, 0.2); }
 
-/* Rodapé */
+.btn-neutro { background: linear-gradient(135deg, rgba(71, 85, 105, 0.38), rgba(148, 163, 184, 0.18)); border-color: rgba(203, 213, 225, 0.3); }
+.btn-neutro .btn-icon { color: #e2e8f0; background: rgba(148, 163, 184, 0.2); }
+
+/* =========================================================================
+   📞 TELEFONES ÚTEIS A BORDO
+   ========================================================================= */
+.telefones-secao {
+    margin-top: 24px;
+    padding: 14px;
+    border-radius: 16px;
+    background: rgba(15, 23, 42, 0.52);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    text-align: left;
+}
+
+.telefones-titulo {
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #86efac;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.telefones-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.telefone-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    text-decoration: none;
+    color: #f8fafc;
+    transition: background-color 0.2s ease;
+}
+
+.telefone-item:hover {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.telefone-nome {
+    font-size: 0.88rem;
+    font-weight: 700;
+}
+
+.telefone-obs {
+    display: block;
+    font-size: 0.74rem;
+    color: #94a3b8;
+}
+
+.telefone-numero {
+    font-size: 0.86rem;
+    font-weight: 800;
+    color: #38bdf8;
+    white-space: nowrap;
+}
+
+/* Rodapé (acesso discreto ao Admin) */
 footer {
     position: relative;
     z-index: 1;
@@ -359,4 +399,328 @@ footer {
     padding: 18px 16px;
     font-size: 12.5px;
     border-top: 1px solid rgba(255, 255, 255, 0.08);
+    cursor: pointer;
+    user-select: none;
+}
+
+/* =========================================================================
+   🎉 TEMAS SAZONAIS (NATAL, RÉVEILLON, CARNAVAL, PÁSCOA, JUNINA)
+   ========================================================================= */
+.evento-particulas-layer,
+.evento-borda-layer {
+    display: none;
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.evento-particulas-layer { z-index: 8; }
+.evento-borda-layer { z-index: 9; }
+
+body[data-tema-evento="natal"] .evento-particulas-layer,
+body[data-tema-evento="natal"] .evento-borda-layer,
+body[data-tema-evento="reveillon"] .evento-particulas-layer,
+body[data-tema-evento="reveillon"] .evento-borda-layer,
+body[data-tema-evento="carnaval"] .evento-particulas-layer,
+body[data-tema-evento="carnaval"] .evento-borda-layer,
+body[data-tema-evento="pascoa"] .evento-particulas-layer,
+body[data-tema-evento="pascoa"] .evento-borda-layer,
+body[data-tema-evento="junina"] .evento-particulas-layer,
+body[data-tema-evento="junina"] .evento-borda-layer {
+    display: block;
+}
+
+.evento-fio {
+    position: absolute;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+}
+
+.evento-fio-topo { top: 2px; left: 8px; right: 8px; height: 14px; }
+.evento-fio-base { bottom: 2px; left: 8px; right: 8px; height: 14px; }
+
+.evento-lampada {
+    width: 7px;
+    height: 9px;
+    border-radius: 50% 50% 55% 55%;
+    animation: eventoPiscar 1.8s ease-in-out infinite;
+}
+
+.evento-bandeirinha {
+    width: 0;
+    height: 0;
+    border-left: 7px solid transparent;
+    border-right: 7px solid transparent;
+    border-top: 13px solid #facc15;
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
+}
+
+.evento-particula {
+    position: absolute;
+    top: -24px;
+    user-select: none;
+    animation-name: eventoCair;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+}
+
+@keyframes eventoPiscar {
+    0%, 100% { opacity: 1; transform: scale(1.06); }
+    50% { opacity: 0.32; transform: scale(0.84); }
+}
+
+@keyframes eventoCair {
+    0% { transform: translate3d(0, -10px, 0) rotate(0deg); }
+    50% { transform: translate3d(14px, 50vh, 0) rotate(180deg); }
+    100% { transform: translate3d(-12px, 105vh, 0) rotate(360deg); }
+}
+
+/* Toques sutis por tema */
+body[data-tema-evento="natal"] .container {
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.55), 0 0 26px rgba(239, 68, 68, 0.22);
+}
+body[data-tema-evento="reveillon"] .container {
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.6), 0 0 30px rgba(250, 204, 21, 0.26);
+}
+body[data-tema-evento="carnaval"] .container {
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.55), 0 0 28px rgba(168, 85, 247, 0.28);
+}
+body[data-tema-evento="pascoa"] .container {
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.5), 0 0 28px rgba(244, 114, 182, 0.22);
+}
+body[data-tema-evento="junina"] .container {
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.55), 0 0 28px rgba(249, 115, 22, 0.25);
+}
+
+/* =========================================================================
+   ⚙️ POPUP DE SENHA & PAINEL ADMIN DA INTERAÇÃO
+   ========================================================================= */
+.admin-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.78);
+    backdrop-filter: blur(6px);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+}
+
+.admin-overlay.aberto { display: flex; }
+
+.admin-senha-caixa {
+    width: 100%;
+    max-width: 340px;
+    background: #ffffff;
+    color: #0f172a;
+    border-radius: 16px;
+    padding: 22px;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+}
+
+.admin-senha-caixa h3 { font-size: 1.1rem; margin-bottom: 6px; }
+.admin-senha-caixa p { font-size: 0.85rem; color: #475569; margin-bottom: 12px; }
+.admin-senha-caixa input {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    font-size: 1rem;
+    text-align: center;
+}
+
+.admin-teclado-num {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin: 12px 0 14px;
+}
+
+.admin-teclado-num button {
+    padding: 11px 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #0f172a;
+    cursor: pointer;
+}
+
+.admin-teclado-num button:hover { background: #e2e8f0; }
+.admin-teclado-num button.acao { font-size: 0.85rem; color: #475569; background: #f1f5f9; }
+
+@media (max-width: 768px) {
+    .admin-teclado-num { display: none; }
+}
+
+.admin-botoes-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.admin-botoes-row button { flex: 1; }
+
+.btn-adm-ok,
+.btn-adm-sec,
+.btn-adm-del {
+    border: none;
+    border-radius: 8px;
+    padding: 9px 14px;
+    font-size: 0.86rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.btn-adm-ok { background: #006837; color: #ffffff; }
+.btn-adm-ok:hover { background: #008245; }
+.btn-adm-sec { background: #e2e8f0; color: #1e293b; }
+.btn-adm-sec:hover { background: #cbd5e1; }
+.btn-adm-del { background: #fee2e2; color: #b91c1c; padding: 6px 10px; font-size: 0.78rem; }
+
+.admin-modal {
+    width: 100%;
+    max-width: 680px;
+    max-height: 90vh;
+    background: #ffffff;
+    color: #0f172a;
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+
+.admin-modal-topo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 14px 18px;
+    background: #0f172a;
+    color: #ffffff;
+}
+
+.admin-modal-topo h3 { font-size: 1rem; }
+.admin-modal-acoes { display: flex; gap: 8px; }
+
+.admin-status-msg {
+    padding: 8px 16px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    background: #eff6ff;
+    color: #1d4ed8;
+    border-bottom: 1px solid #bfdbfe;
+}
+
+.admin-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 8px 14px;
+    background: #f1f5f9;
+    border-bottom: 1px solid #cbd5e1;
+}
+
+.admin-tab-btn {
+    border: none;
+    background: transparent;
+    color: #475569;
+    font-size: 0.84rem;
+    font-weight: 700;
+    padding: 8px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.admin-tab-btn.active {
+    background: #006837;
+    color: #ffffff;
+}
+
+.admin-body {
+    padding: 16px 18px;
+    overflow-y: auto;
+    flex: 1;
+}
+
+.admin-tab-pane { display: none; }
+.admin-tab-pane.active { display: block; }
+
+.admin-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 12px;
+}
+
+.admin-field label { font-size: 0.8rem; font-weight: 700; color: #334155; }
+.admin-field input,
+.admin-field select {
+    padding: 8px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 0.88rem;
+}
+
+.admin-hint {
+    font-size: 0.82rem;
+    color: #475569;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    padding: 10px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+}
+
+.admin-sec-topo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+    font-size: 0.84rem;
+    color: #475569;
+}
+
+.admin-cards-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.admin-item-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.admin-item-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+@media (max-width: 560px) {
+    .admin-item-grid { grid-template-columns: 1fr; }
+}
+
+.admin-item-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding-top: 6px;
+    border-top: 1px solid #e2e8f0;
 }

@@ -1,0 +1,58 @@
+{
+  "temaEvento": "natal",
+  "senhaAdmin": "1234",
+  "textos": {
+    "titulo": "Sejam bem-vindos à P-53",
+    "subtitulo": "Escolha uma das opções abaixo para participar:",
+    "rodape": "© 2026 Comissão de Bem Estar e Lazer da P-53"
+  },
+  "botoes": [
+    {
+      "id": "btn-painel",
+      "titulo": "Painel de Informações",
+      "subtitulo": "Voos, clima, programação e destaques",
+      "url": "https://cobelp53.github.io/dashboard/",
+      "icone": "fa-solid fa-gauge-high",
+      "estilo": "cobel",
+      "visivel": true
+    },
+    {
+      "id": "btn-cinema",
+      "titulo": "Votação do Cine Pipoca",
+      "subtitulo": "Escolha o filme da próxima sessão",
+      "url": "https://forms.gle/qwL6BojTyCedSP1E7",
+      "icone": "fa-solid fa-film",
+      "estilo": "cinema",
+      "visivel": true
+    },
+    {
+      "id": "btn-galeria-fotos",
+      "titulo": "Galeria de Fotos",
+      "subtitulo": "Momentos e registros a bordo",
+      "url": "https://photos.app.goo.gl/qCg7F1HDynM1cPFw6",
+      "icone": "fa-solid fa-images",
+      "estilo": "galeria",
+      "visivel": true,
+      "sincronizarDashboardGaleria": true
+    },
+    {
+      "id": "btn-hotel",
+      "titulo": "Avaliação da Hotelaria",
+      "subtitulo": "Envie sua opinião sobre os serviços",
+      "url": "https://forms.office.com/Pages/ResponsePage.aspx?id=QWJvW1ea5EuOUB36cueaV7-gZajsPXNCm1V3cA01PN9UMzBIWkJMRTFRVExMUUVIODdWRUNNNzI3TiQlQCN0PWcu&origin=QRCode",
+      "icone": "fa-solid fa-hotel",
+      "estilo": "hotel",
+      "visivel": true
+    },
+    {
+      "id": "btn-whatsapp",
+      "titulo": "Fale com a Comissão",
+      "subtitulo": "Grupo oficial da COBEL P-53",
+      "url": "https://chat.whatsapp.com/FXOIekYQT9AJjZYmLCZxVd?s=hd&p=i&ilr=4",
+      "icone": "fa-brands fa-whatsapp",
+      "estilo": "whatsapp",
+      "visivel": true
+    }
+  ],
+  "telefones": []
+}

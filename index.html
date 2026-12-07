@@ -8,9 +8,12 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=2.0">
+    <link rel="stylesheet" href="style.css?v=3.0">
 </head>
 <body>
+    <!-- Camadas de temas sazonais (Natal, Réveillon, Carnaval, Páscoa, Festa Junina) -->
+    <div id="evento-particulas-layer" class="evento-particulas-layer" aria-hidden="true"></div>
+    <div id="evento-borda-layer" class="evento-borda-layer" aria-hidden="true"></div>
 
     <div class="container">
         <header class="banner-container">
@@ -19,10 +22,10 @@
         </header>
 
         <main class="links-section">
-            <h2>Sejam bem-vindos à P-53</h2>
-            <p class="subtitulo">Escolha uma das opções abaixo para participar:</p>
+            <h2 id="interacao-titulo">Sejam bem-vindos à P-53</h2>
+            <p id="interacao-subtitulo" class="subtitulo">Escolha uma das opções abaixo para participar:</p>
 
-            <!-- Bargraph ao vivo da Fila do Refeitório (aparece automaticamente quando o sensor está ativo) -->
+            <!-- Bargraph ao vivo da Fila do Refeitório -->
             <div id="interacao-fila-card" class="fila-card" style="display:none;" aria-live="polite">
                 <div class="fila-topo">
                     <span class="fila-titulo">
@@ -49,61 +52,143 @@
                 </div>
             </div>
 
-            <div class="button-list">
+            <!-- Botões dinâmicos carregados do config.json -->
+            <div id="interacao-button-list" class="button-list"></div>
 
-                <a href="https://cobelp53.github.io/dashboard/" target="_blank" class="btn btn-cobel">
-                    <span class="btn-icon"><i class="fa-solid fa-gauge-high"></i></span>
-                    <span class="btn-label">
-                        <strong>Painel de Informações</strong>
-                        <small>Voos, clima, programação e destaques</small>
-                    </span>
-                    <i class="fa-solid fa-chevron-right btn-arrow" aria-hidden="true"></i>
-                </a>
-
-                <a href="https://forms.gle/qwL6BojTyCedSP1E7" target="_blank" class="btn btn-cinema">
-                    <span class="btn-icon"><i class="fa-solid fa-film"></i></span>
-                    <span class="btn-label">
-                        <strong>Votação do Cine Pipoca</strong>
-                        <small>Escolha o filme da próxima sessão</small>
-                    </span>
-                    <i class="fa-solid fa-chevron-right btn-arrow" aria-hidden="true"></i>
-                </a>
-
-                <a id="btn-galeria-fotos" href="https://photos.app.goo.gl/qCg7F1HDynM1cPFw6" target="_blank" class="btn btn-galeria">
-                    <span class="btn-icon"><i class="fa-solid fa-images"></i></span>
-                    <span class="btn-label">
-                        <strong>Galeria de Fotos</strong>
-                        <small>Momentos e registros a bordo</small>
-                    </span>
-                    <i class="fa-solid fa-chevron-right btn-arrow" aria-hidden="true"></i>
-                </a>
-
-                <a href="https://forms.office.com/Pages/ResponsePage.aspx?id=QWJvW1ea5EuOUB36cueaV7-gZajsPXNCm1V3cA01PN9UMzBIWkJMRTFRVExMUUVIODdWRUNNNzI3TiQlQCN0PWcu&origin=QRCode" target="_blank" class="btn btn-hotel">
-                    <span class="btn-icon"><i class="fa-solid fa-hotel"></i></span>
-                    <span class="btn-label">
-                        <strong>Avaliação da Hotelaria</strong>
-                        <small>Envie sua opinião sobre os serviços</small>
-                    </span>
-                    <i class="fa-solid fa-chevron-right btn-arrow" aria-hidden="true"></i>
-                </a>
-
-                <a href="https://chat.whatsapp.com/FXOIekYQT9AJjZYmLCZxVd?s=hd&p=i&ilr=4" target="_blank" class="btn btn-whatsapp">
-                    <span class="btn-icon"><i class="fa-brands fa-whatsapp"></i></span>
-                    <span class="btn-label">
-                        <strong>Fale com a Comissão</strong>
-                        <small>Grupo oficial da COBEL P-53</small>
-                    </span>
-                    <i class="fa-solid fa-chevron-right btn-arrow" aria-hidden="true"></i>
-                </a>
-
-            </div>
+            <!-- Telefones Úteis a Bordo (exibido somente se houver telefones cadastrados) -->
+            <section id="interacao-telefones-secao" class="telefones-secao" style="display:none;">
+                <h3 class="telefones-titulo"><i class="fa-solid fa-phone-volume"></i> Telefones Úteis</h3>
+                <div id="interacao-telefones-lista" class="telefones-lista"></div>
+            </section>
         </main>
 
-        <footer>
-            <p>© 2026 Comissão de Bem Estar e Lazer da P-53</p>
+        <footer id="interacao-rodape-btn" onclick="interacaoAbrirPopupSenha()" title="Área Restrita Admin">
+            <p id="interacao-rodape-texto">© 2026 Comissão de Bem Estar e Lazer da P-53</p>
         </footer>
     </div>
 
-    <script src="script.js?v=2.0"></script>
+    <!-- POPUP DE SENHA ADMIN -->
+    <div id="interacao-popup-senha" class="admin-overlay" onclick="if(event.target===this) interacaoFecharPopupSenha()">
+        <div class="admin-senha-caixa">
+            <h3>🔐 Administração — Interação</h3>
+            <p>Insira a senha para configurar links, telefones e temas:</p>
+            <input type="password" id="interacao-campo-senha" placeholder="Senha"
+                onkeydown="if(event.key==='Enter') interacaoVerificarSenha()">
+            <div class="admin-teclado-num" aria-label="Teclado numérico virtual">
+                <button type="button" onclick="interacaoTeclaSenha('1')">1</button>
+                <button type="button" onclick="interacaoTeclaSenha('2')">2</button>
+                <button type="button" onclick="interacaoTeclaSenha('3')">3</button>
+                <button type="button" onclick="interacaoTeclaSenha('4')">4</button>
+                <button type="button" onclick="interacaoTeclaSenha('5')">5</button>
+                <button type="button" onclick="interacaoTeclaSenha('6')">6</button>
+                <button type="button" onclick="interacaoTeclaSenha('7')">7</button>
+                <button type="button" onclick="interacaoTeclaSenha('8')">8</button>
+                <button type="button" onclick="interacaoTeclaSenha('9')">9</button>
+                <button type="button" class="acao" onclick="interacaoTeclaSenha('limpar')">Limpar</button>
+                <button type="button" onclick="interacaoTeclaSenha('0')">0</button>
+                <button type="button" class="acao" onclick="interacaoTeclaSenha('apagar')">⌫</button>
+            </div>
+            <div class="admin-botoes-row">
+                <button type="button" class="btn-adm-sec" onclick="interacaoFecharPopupSenha()">Cancelar</button>
+                <button type="button" class="btn-adm-ok" onclick="interacaoVerificarSenha()">Entrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL PAINEL DE ADMINISTRAÇÃO -->
+    <div id="interacao-modal-admin" class="admin-overlay">
+        <div class="admin-modal">
+            <div class="admin-modal-topo">
+                <h3>⚙️ Configurar Portal de Interação</h3>
+                <div class="admin-modal-acoes">
+                    <button type="button" id="admin-btn-salvar" class="btn-adm-ok" onclick="interacaoSalvarConfigNoGithub()">💾 Salvar no GitHub</button>
+                    <button type="button" class="btn-adm-sec" onclick="interacaoFecharAdmin()">✕ Fechar</button>
+                </div>
+            </div>
+
+            <div id="admin-status-msg" class="admin-status-msg" style="display:none;"></div>
+
+            <div class="admin-tabs">
+                <button type="button" class="admin-tab-btn active" onclick="interacaoAbrirAba(event, 'adm-tab-temas')">🎨 Temas & Textos</button>
+                <button type="button" class="admin-tab-btn" onclick="interacaoAbrirAba(event, 'adm-tab-links')">🔗 Botões / Links</button>
+                <button type="button" class="admin-tab-btn" onclick="interacaoAbrirAba(event, 'adm-tab-telefones')">📞 Telefones</button>
+                <button type="button" class="admin-tab-btn" onclick="interacaoAbrirAba(event, 'adm-tab-github')">🐙 GitHub</button>
+            </div>
+
+            <div class="admin-body">
+                <!-- ABA: TEMAS & TEXTOS -->
+                <div id="adm-tab-temas" class="admin-tab-pane active">
+                    <div class="admin-field">
+                        <label for="adm-tema-evento">Tema Sazonal / Evento do Ano (prévia instantânea):</label>
+                        <select id="adm-tema-evento" onchange="aplicarTemaEvento(this.value)">
+                            <option value="nenhum">⚪ Nenhum (Padrão)</option>
+                            <option value="natal">🎄 Natal (pisca-pisca e neve sutil)</option>
+                            <option value="reveillon">🎆 Réveillon (estrelas e brilho dourado)</option>
+                            <option value="carnaval">🎭 Carnaval (confetes e luzes coloridas)</option>
+                            <option value="pascoa">🐰 Páscoa (tons pastel e brilhos suaves)</option>
+                            <option value="junina">🌽 Festa Junina (bandeirinhas no topo)</option>
+                        </select>
+                    </div>
+                    <div class="admin-field">
+                        <label for="adm-titulo">Título de Boas-Vindas:</label>
+                        <input type="text" id="adm-titulo">
+                    </div>
+                    <div class="admin-field">
+                        <label for="adm-subtitulo">Subtítulo:</label>
+                        <input type="text" id="adm-subtitulo">
+                    </div>
+                    <div class="admin-field">
+                        <label for="adm-rodape">Texto do Rodapé:</label>
+                        <input type="text" id="adm-rodape">
+                    </div>
+                    <div class="admin-field">
+                        <label for="adm-senha">Senha do Painel Admin (Interação):</label>
+                        <input type="text" id="adm-senha">
+                    </div>
+                </div>
+
+                <!-- ABA: BOTÕES / LINKS -->
+                <div id="adm-tab-links" class="admin-tab-pane">
+                    <div class="admin-sec-topo">
+                        <span>Edite, reordene, oculte ou adicione botões na tela inicial.</span>
+                        <button type="button" class="btn-adm-ok" onclick="interacaoAdicionarBotaoAdmin()">➕ Novo Botão</button>
+                    </div>
+                    <div id="adm-lista-botoes" class="admin-cards-lista"></div>
+                </div>
+
+                <!-- ABA: TELEFONES -->
+                <div id="adm-tab-telefones" class="admin-tab-pane">
+                    <div class="admin-sec-topo">
+                        <span>Cadastre ramais ou telefones úteis a bordo (ex: Enfermaria, Rádio, Hotelaria).</span>
+                        <button type="button" class="btn-adm-ok" onclick="interacaoAdicionarTelefoneAdmin()">➕ Novo Telefone</button>
+                    </div>
+                    <div id="adm-lista-telefones" class="admin-cards-lista"></div>
+                </div>
+
+                <!-- ABA: GITHUB -->
+                <div id="adm-tab-github" class="admin-tab-pane">
+                    <p class="admin-hint">Reaproveita automaticamente o mesmo Token PAT salvo no Painel Admin do Dashboard neste navegador.</p>
+                    <div class="admin-field">
+                        <label for="adm-git-owner">Owner (GitHub):</label>
+                        <input type="text" id="adm-git-owner" value="cobelp53">
+                    </div>
+                    <div class="admin-field">
+                        <label for="adm-git-repo">Repositório:</label>
+                        <input type="text" id="adm-git-repo" value="interacao">
+                    </div>
+                    <div class="admin-field">
+                        <label for="adm-git-branch">Branch:</label>
+                        <input type="text" id="adm-git-branch" value="main">
+                    </div>
+                    <div class="admin-field">
+                        <label for="adm-git-token">GitHub Personal Access Token (PAT):</label>
+                        <input type="password" id="adm-git-token" placeholder="ghp_xxxxxxxxxxxxxxxxxxxxxx">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js?v=3.0"></script>
 </body>
 </html>
