@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=3.0">
+    <link rel="stylesheet" href="style.css?v=3.1">
 </head>
 <body>
     <!-- Camadas de temas sazonais (Natal, Réveillon, Carnaval, Páscoa, Festa Junina) -->
@@ -118,16 +118,26 @@
             <div class="admin-body">
                 <!-- ABA: TEMAS & TEXTOS -->
                 <div id="adm-tab-temas" class="admin-tab-pane active">
-                    <div class="admin-field">
-                        <label for="adm-tema-evento">Tema Sazonal / Evento do Ano (prévia instantânea):</label>
-                        <select id="adm-tema-evento" onchange="aplicarTemaEvento(this.value)">
-                            <option value="nenhum">⚪ Nenhum (Padrão)</option>
-                            <option value="natal">🎄 Natal (pisca-pisca e neve sutil)</option>
-                            <option value="reveillon">🎆 Réveillon (estrelas e brilho dourado)</option>
-                            <option value="carnaval">🎭 Carnaval (confetes e luzes coloridas)</option>
-                            <option value="pascoa">🐰 Páscoa (tons pastel e brilhos suaves)</option>
-                            <option value="junina">🌽 Festa Junina (bandeirinhas no topo)</option>
-                        </select>
+                    <div class="admin-item-grid" style="margin-bottom:12px;">
+                        <div class="admin-field" style="margin:0;">
+                            <label for="adm-tema-evento">Tema Sazonal (prévia ao vivo):</label>
+                            <select id="adm-tema-evento" onchange="aplicarTemaEvento(this.value, document.getElementById('adm-tema-intensidade').value)">
+                                <option value="nenhum">⚪ Nenhum (Padrão)</option>
+                                <option value="natal">🎄 Natal (pisca-pisca e neve)</option>
+                                <option value="reveillon">🎆 Réveillon (estrelas douradas)</option>
+                                <option value="carnaval">🎭 Carnaval (confetes coloridos)</option>
+                                <option value="pascoa">🐰 Páscoa (tons pastel)</option>
+                                <option value="junina">🌽 Festa Junina (bandeirinhas)</option>
+                            </select>
+                        </div>
+                        <div class="admin-field" style="margin:0;">
+                            <label for="adm-tema-intensidade">✨ Intensidade dos Efeitos:</label>
+                            <select id="adm-tema-intensidade" onchange="aplicarTemaEvento(document.getElementById('adm-tema-evento').value, this.value)">
+                                <option value="baixa">🌙 Discreto (Baixa)</option>
+                                <option value="media" selected>✨ Moderado (Média)</option>
+                                <option value="alta">🎉 Festivo (Alta)</option>
+                            </select>
+                        </div>
                     </div>
                     <div class="admin-field">
                         <label for="adm-titulo">Título de Boas-Vindas:</label>
@@ -189,6 +199,6 @@
         </div>
     </div>
 
-    <script src="script.js?v=3.0"></script>
+    <script src="script.js?v=3.1"></script>
 </body>
 </html>

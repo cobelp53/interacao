@@ -2,6 +2,7 @@ const FILA_APPS_SCRIPT_PADRAO = "https://script.google.com/macros/s/AKfycbwyJ-nF
 
 const INTERACAO_CONFIG_PADRAO = {
     temaEvento: "natal",
+    intensidadeTema: "media",
     senhaAdmin: "1234",
     textos: {
         titulo: "Sejam bem-vindos à P-53",
@@ -71,9 +72,11 @@ let filaConfigAtual = {
 // =========================================================================
 // 🎉 TEMAS SAZONAIS (NATAL, RÉVEILLON, CARNAVAL, PÁSCOA, JUNINA)
 // =========================================================================
-function aplicarTemaEvento(tema) {
+function aplicarTemaEvento(tema, intensidade) {
     const t = (tema || 'nenhum').toLowerCase();
+    const nivel = (intensidade || INTERACAO_CONFIG.intensidadeTema || 'media').toLowerCase();
     document.body.setAttribute('data-tema-evento', t);
+    document.body.setAttribute('data-tema-intensidade', nivel);
 
     const borda = document.getElementById('evento-borda-layer');
     const particulas = document.getElementById('evento-particulas-layer');
@@ -83,6 +86,13 @@ function aplicarTemaEvento(tema) {
     particulas.innerHTML = '';
 
     if (t === 'nenhum') return;
+
+    const presetsIntensidade = {
+        baixa: { qtdParticulas: 8, opacidadeBase: 0.16, brilhoMult: 0.55, qtdLuzes: 12, tamanhoExtra: -1 },
+        media: { qtdParticulas: 16, opacidadeBase: 0.30, brilhoMult: 1.0, qtdLuzes: 18, tamanhoExtra: 0 },
+        alta: { qtdParticulas: 30, opacidadeBase: 0.48, brilhoMult: 1.45, qtdLuzes: 24, tamanhoExtra: 2 }
+    };
+    const intCfg = presetsIntensidade[nivel] || presetsIntensidade.media;
 
     const paletas = {
         natal: {
@@ -118,7 +128,8 @@ function aplicarTemaEvento(tema) {
     if (cfg.bandeirinhas) {
         const fioTopo = document.createElement('div');
         fioTopo.className = 'evento-fio evento-fio-topo';
-        for (let i = 0; i < 18; i++) {
+        fioTopo.style.opacity = String(Math.min(1, 0.65 * intCfg.brilhoMult + 0.25));
+        for (let i = 0; i < intCfg.qtdLuzes; i++) {
             const b = document.createElement('span');
             b.className = 'evento-bandeirinha';
             b.style.borderTopColor = cfg.bandeirinhas[i % cfg.bandeirinhas.length];
@@ -126,15 +137,18 @@ function aplicarTemaEvento(tema) {
         }
         borda.appendChild(fioTopo);
     } else if (cfg.luzes) {
+        const glowBlur = Math.round(8 * intCfg.brilhoMult);
+        const glowSpread = Math.max(1, Math.round(2 * intCfg.brilhoMult));
         ['evento-fio-topo', 'evento-fio-base'].forEach(cls => {
             const fio = document.createElement('div');
             fio.className = `evento-fio ${cls}`;
-            for (let i = 0; i < 18; i++) {
+            fio.style.opacity = nivel === 'baixa' ? '0.68' : '1';
+            for (let i = 0; i < intCfg.qtdLuzes; i++) {
                 const l = document.createElement('span');
                 const cor = cfg.luzes[i % cfg.luzes.length];
                 l.className = 'evento-lampada';
                 l.style.background = cor;
-                l.style.boxShadow = `0 0 8px 2px ${cor}cc`;
+                l.style.boxShadow = `0 0 ${glowBlur}px ${glowSpread}px ${cor}cc`;
                 l.style.animationDelay = `${((i % 4) * 0.4).toFixed(2)}s`;
                 fio.appendChild(l);
             }
@@ -142,16 +156,16 @@ function aplicarTemaEvento(tema) {
         });
     }
 
-    for (let i = 0; i < 16; i++) {
+    for (let i = 0; i < intCfg.qtdParticulas; i++) {
         const p = document.createElement('span');
         p.className = 'evento-particula';
         p.textContent = cfg.simbolos[i % cfg.simbolos.length];
-        p.style.left = `${((i * 6.3 + 2) % 96).toFixed(1)}%`;
+        p.style.left = `${((i * (94 / intCfg.qtdParticulas) + (i % 3) * 1.7 + 2) % 96).toFixed(1)}%`;
         p.style.color = cfg.coresParticulas[i % cfg.coresParticulas.length];
-        p.style.fontSize = `${9 + (i % 4) * 3}px`;
-        p.style.animationDuration = `${11 + (i % 5) * 2.4}s`;
-        p.style.animationDelay = `${-(i * 1.3).toFixed(1)}s`;
-        p.style.opacity = `${(0.28 + (i % 4) * 0.1).toFixed(2)}`;
+        p.style.fontSize = `${Math.max(7, 9 + (i % 4) * 3 + intCfg.tamanhoExtra)}px`;
+        p.style.animationDuration = `${10 + (i % 5) * 2.2}s`;
+        p.style.animationDelay = `${-(i * 1.1).toFixed(1)}s`;
+        p.style.opacity = `${Math.min(0.85, intCfg.opacidadeBase + (i % 4) * 0.08).toFixed(2)}`;
         particulas.appendChild(p);
     }
 }
@@ -176,7 +190,7 @@ function renderizarInterfaceInteracao() {
     if (subEl) subEl.textContent = INTERACAO_CONFIG.textos?.subtitulo || INTERACAO_CONFIG_PADRAO.textos.subtitulo;
     if (rodEl) rodEl.textContent = INTERACAO_CONFIG.textos?.rodape || INTERACAO_CONFIG_PADRAO.textos.rodape;
 
-    aplicarTemaEvento(INTERACAO_CONFIG.temaEvento || 'nenhum');
+    aplicarTemaEvento(INTERACAO_CONFIG.temaEvento || 'nenhum', INTERACAO_CONFIG.intensidadeTema || 'media');
 
     // Botões
     const listaEl = document.getElementById('interacao-button-list');
@@ -185,10 +199,13 @@ function renderizarInterfaceInteracao() {
         listaEl.innerHTML = botoesVisiveis.map(b => {
             const href = (b.sincronizarDashboardGaleria && albumUrlDashboard) ? albumUrlDashboard : (b.url || '#');
             const estilo = b.estilo || 'neutro';
-            const icone = b.icone || 'fa-solid fa-link';
+            const iconeRaw = (b.icone || 'fa-solid fa-link').trim();
+            const iconeHtml = /\bfa-/.test(iconeRaw)
+                ? `<i class="${escapeHtml(iconeRaw)}"></i>`
+                : `<span>${escapeHtml(iconeRaw)}</span>`;
             return `
                 <a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="btn btn-${escapeHtml(estilo)}">
-                    <span class="btn-icon"><i class="${escapeHtml(icone)}"></i></span>
+                    <span class="btn-icon">${iconeHtml}</span>
                     <span class="btn-label">
                         <strong>${escapeHtml(b.titulo)}</strong>
                         ${b.subtitulo ? `<small>${escapeHtml(b.subtitulo)}</small>` : ''}
@@ -375,7 +392,7 @@ function interacaoAbrirAdmin() {
 function interacaoFecharAdmin() {
     const modal = document.getElementById('interacao-modal-admin');
     if (modal) modal.classList.remove('aberto');
-    aplicarTemaEvento(INTERACAO_CONFIG.temaEvento || 'nenhum');
+    aplicarTemaEvento(INTERACAO_CONFIG.temaEvento || 'nenhum', INTERACAO_CONFIG.intensidadeTema || 'media');
 }
 
 function interacaoAbrirAba(evt, tabId) {
@@ -388,6 +405,7 @@ function interacaoAbrirAba(evt, tabId) {
 
 function interacaoPopularFormularioAdmin() {
     document.getElementById('adm-tema-evento').value = INTERACAO_CONFIG.temaEvento || 'nenhum';
+    document.getElementById('adm-tema-intensidade').value = INTERACAO_CONFIG.intensidadeTema || 'media';
     document.getElementById('adm-titulo').value = INTERACAO_CONFIG.textos?.titulo || '';
     document.getElementById('adm-subtitulo').value = INTERACAO_CONFIG.textos?.subtitulo || '';
     document.getElementById('adm-rodape').value = INTERACAO_CONFIG.textos?.rodape || '';
@@ -566,6 +584,7 @@ function setAdminStatus(msg, erro = false) {
 
 async function interacaoSalvarConfigNoGithub() {
     INTERACAO_CONFIG.temaEvento = document.getElementById('adm-tema-evento').value;
+    INTERACAO_CONFIG.intensidadeTema = document.getElementById('adm-tema-intensidade').value || 'media';
     INTERACAO_CONFIG.textos = {
         titulo: document.getElementById('adm-titulo').value.trim(),
         subtitulo: document.getElementById('adm-subtitulo').value.trim(),
