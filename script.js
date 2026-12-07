@@ -181,6 +181,22 @@ function escapeHtml(str) {
         .replace(/"/g, '&quot;');
 }
 
+const IMAGENS_BOTAO_PADRAO = {
+    cobel: "imagens/btn-painel.jpg",
+    cinema: "imagens/btn-cinema.jpg",
+    galeria: "imagens/btn-galeria.jpg",
+    hotel: "imagens/btn-hotel.jpg",
+    whatsapp: "imagens/btn-whatsapp.jpg"
+};
+
+function obterImagemBotao(b) {
+    if (b && typeof b.imagem === 'string' && b.imagem.trim() !== '') {
+        return b.imagem.trim();
+    }
+    const estilo = (b && b.estilo) || '';
+    return IMAGENS_BOTAO_PADRAO[estilo] || '';
+}
+
 function renderizarInterfaceInteracao() {
     const titEl = document.getElementById('interacao-titulo');
     const subEl = document.getElementById('interacao-subtitulo');
@@ -199,6 +215,22 @@ function renderizarInterfaceInteracao() {
         listaEl.innerHTML = botoesVisiveis.map(b => {
             const href = (b.sincronizarDashboardGaleria && albumUrlDashboard) ? albumUrlDashboard : (b.url || '#');
             const estilo = b.estilo || 'neutro';
+            const imagemUrl = obterImagemBotao(b);
+
+            if (imagemUrl) {
+                return `
+                    <a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="btn btn-${escapeHtml(estilo)} btn-com-imagem">
+                        <img src="${escapeHtml(imagemUrl)}" alt="" class="btn-bg-img" aria-hidden="true" loading="eager">
+                        <span class="btn-scrim" aria-hidden="true"></span>
+                        <span class="btn-label">
+                            <strong>${escapeHtml(b.titulo)}</strong>
+                            ${b.subtitulo ? `<small>${escapeHtml(b.subtitulo)}</small>` : ''}
+                        </span>
+                        <i class="fa-solid fa-chevron-right btn-arrow" aria-hidden="true"></i>
+                    </a>
+                `;
+            }
+
             const iconeRaw = (b.icone || 'fa-solid fa-link').trim();
             const iconeHtml = /\bfa-/.test(iconeRaw)
                 ? `<i class="${escapeHtml(iconeRaw)}"></i>`
@@ -449,11 +481,11 @@ function interacaoRenderBotoesAdmin() {
             </div>
             <div class="admin-item-grid">
                 <div class="admin-field" style="margin:0;">
-                    <label>Ícone (FontAwesome):</label>
-                    <input type="text" class="adm-btn-icone" value="${escapeHtml(b.icone || 'fa-solid fa-link')}">
+                    <label>Imagem de fundo (opcional):</label>
+                    <input type="text" class="adm-btn-imagem" value="${escapeHtml(b.imagem || '')}" placeholder="Automática pela cor (ou imagens/...)">
                 </div>
                 <div class="admin-field" style="margin:0;">
-                    <label>Cor do botão:</label>
+                    <label>Cor / Tema do botão:</label>
                     <select class="adm-btn-estilo">
                         ${estilos.map(e => `<option value="${e.val}" ${b.estilo === e.val ? 'selected' : ''}>${e.label}</option>`).join('')}
                     </select>
@@ -483,7 +515,7 @@ function interacaoColetarBotoesAdmin() {
             titulo: card.querySelector('.adm-btn-titulo').value.trim(),
             subtitulo: card.querySelector('.adm-btn-subtitulo').value.trim(),
             url: card.querySelector('.adm-btn-url').value.trim(),
-            icone: card.querySelector('.adm-btn-icone').value.trim() || 'fa-solid fa-link',
+            imagem: (card.querySelector('.adm-btn-imagem')?.value || '').trim(),
             estilo: card.querySelector('.adm-btn-estilo').value,
             visivel: card.querySelector('.adm-btn-visivel').checked
         };
