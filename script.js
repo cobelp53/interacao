@@ -70,8 +70,163 @@ let filaConfigAtual = {
 };
 
 // =========================================================================
-// 🎉 TEMAS SAZONAIS (NATAL, RÉVEILLON, CARNAVAL, PÁSCOA, JUNINA)
+// 🎉 TEMAS SAZONAIS (NATAL, RÉVEILLON COM FOGOS, CARNAVAL, PÁSCOA, JUNINA)
 // =========================================================================
+let fogosInteracaoRafId = null;
+let fogosInteracaoResizeHandler = null;
+let dashboardTemaConfig = null;
+let albunsGoogleDashboard = [];
+
+function pararFogosInteracao() {
+    if (fogosInteracaoRafId) {
+        cancelAnimationFrame(fogosInteracaoRafId);
+        fogosInteracaoRafId = null;
+    }
+    if (fogosInteracaoResizeHandler) {
+        window.removeEventListener('resize', fogosInteracaoResizeHandler);
+        fogosInteracaoResizeHandler = null;
+    }
+}
+
+function iniciarFogosInteracao(container, nivel) {
+    pararFogosInteracao();
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const canvas = document.createElement('canvas');
+    canvas.className = 'tema-fogos-canvas';
+    container.appendChild(canvas);
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const ajustar = () => {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(window.innerWidth * dpr);
+        canvas.height = Math.floor(window.innerHeight * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    ajustar();
+    fogosInteracaoResizeHandler = ajustar;
+    window.addEventListener('resize', fogosInteracaoResizeHandler);
+
+    const cfgN = {
+        baixa: { intervaloMs: 2600, particulas: 24, alpha: 0.56, maxF: 2 },
+        media: { intervaloMs: 1550, particulas: 34, alpha: 0.72, maxF: 3 },
+        alta:  { intervaloMs: 950,  particulas: 46, alpha: 0.85, maxF: 4 }
+    }[nivel] || { intervaloMs: 1550, particulas: 34, alpha: 0.72, maxF: 3 };
+
+    const cores = ['#fde047', '#fbbf24', '#f59e0b', '#ffffff', '#38bdf8', '#f472b6', '#a78bfa', '#34d399'];
+    const foguetes = [];
+    const faiscas = [];
+    let ultimo = 0;
+
+    const lancar = () => {
+        if (foguetes.length >= cfgN.maxF) return;
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        foguetes.push({
+            x: w * (0.1 + Math.random() * 0.8),
+            y: h + 10,
+            vx: (Math.random() - 0.5) * 1.2,
+            vy: -(6.8 + Math.random() * 3.0),
+            alvoY: h * (0.12 + Math.random() * 0.42),
+            cor: cores[Math.floor(Math.random() * cores.length)]
+        });
+    };
+
+    const explodir = (x, y, corBase) => {
+        const corSec = cores[Math.floor(Math.random() * cores.length)];
+        for (let i = 0; i < cfgN.particulas; i++) {
+            const ang = (Math.PI * 2 * i) / cfgN.particulas + (Math.random() - 0.5) * 0.16;
+            const vel = 1.2 + Math.random() * 3.5;
+            faiscas.push({
+                x, y,
+                vx: Math.cos(ang) * vel,
+                vy: Math.sin(ang) * vel,
+                vida: 1,
+                dec: 0.012 + Math.random() * 0.012,
+                tam: 1.4 + Math.random() * 2.0,
+                cor: i % 3 === 0 ? corSec : corBase
+            });
+        }
+    };
+
+    lancar();
+    setTimeout(() => { if (fogosInteracaoRafId) lancar(); }, 450);
+
+    const animar = (ts) => {
+        if (!document.body.contains(canvas)) {
+            pararFogosInteracao();
+            return;
+        }
+        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        if (ts - ultimo > cfgN.intervaloMs * (0.7 + Math.random() * 0.6)) {
+            lancar();
+            ultimo = ts;
+        }
+        for (let i = foguetes.length - 1; i >= 0; i--) {
+            const f = foguetes[i];
+            f.x += f.vx; f.y += f.vy; f.vy += 0.08;
+            ctx.save();
+            ctx.globalAlpha = cfgN.alpha * 0.85;
+            ctx.fillStyle = f.cor;
+            ctx.beginPath(); ctx.arc(f.x, f.y, 2, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+            if (f.y <= f.alvoY || f.vy >= -0.6) {
+                explodir(f.x, f.y, f.cor);
+                foguetes.splice(i, 1);
+            }
+        }
+        for (let i = faiscas.length - 1; i >= 0; i--) {
+            const p = faiscas[i];
+            p.x += p.vx; p.y += p.vy;
+            p.vx *= 0.982; p.vy = p.vy * 0.982 + 0.045;
+            p.vida -= p.dec;
+            if (p.vida <= 0) { faiscas.splice(i, 1); continue; }
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, p.vida * cfgN.alpha);
+            ctx.fillStyle = p.cor;
+            ctx.shadowColor = p.cor; ctx.shadowBlur = 7;
+            ctx.beginPath(); ctx.arc(p.x, p.y, p.tam, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+        }
+        fogosInteracaoRafId = requestAnimationFrame(animar);
+    };
+    fogosInteracaoRafId = requestAnimationFrame(animar);
+}
+
+function parsearDataHoraInteracao(str) {
+    if (!str || typeof str !== 'string') return null;
+    const dt = new Date(str.trim().replace(' ', 'T'));
+    return isNaN(dt.getTime()) ? null : dt.getTime();
+}
+
+function resolverTemaAtivoInteracao() {
+    const agora = Date.now();
+    const agenda = Array.isArray(dashboardTemaConfig?.agendamentoTemas) ? dashboardTemaConfig.agendamentoTemas : [];
+    for (const item of agenda) {
+        if (!item || !item.tema) continue;
+        const ini = parsearDataHoraInteracao(item.inicio);
+        const fim = parsearDataHoraInteracao(item.fim);
+        if (ini !== null && agora < ini) continue;
+        if (fim !== null && agora > fim) continue;
+        if (ini !== null || fim !== null) {
+            return {
+                tema: String(item.tema).toLowerCase(),
+                intensidade: String(item.intensidade || dashboardTemaConfig?.intensidadeTema || 'media').toLowerCase()
+            };
+        }
+    }
+    if (dashboardTemaConfig && typeof dashboardTemaConfig.temaEvento === 'string') {
+        return {
+            tema: dashboardTemaConfig.temaEvento.toLowerCase(),
+            intensidade: String(dashboardTemaConfig.intensidadeTema || INTERACAO_CONFIG.intensidadeTema || 'media').toLowerCase()
+        };
+    }
+    return {
+        tema: String(INTERACAO_CONFIG.temaEvento || 'nenhum').toLowerCase(),
+        intensidade: String(INTERACAO_CONFIG.intensidadeTema || 'media').toLowerCase()
+    };
+}
+
 function aplicarTemaEvento(tema, intensidade) {
     const t = (tema || 'nenhum').toLowerCase();
     const nivel = (intensidade || INTERACAO_CONFIG.intensidadeTema || 'media').toLowerCase();
@@ -82,15 +237,16 @@ function aplicarTemaEvento(tema, intensidade) {
     const particulas = document.getElementById('evento-particulas-layer');
     if (!borda || !particulas) return;
 
+    pararFogosInteracao();
     borda.innerHTML = '';
     particulas.innerHTML = '';
 
     if (t === 'nenhum') return;
 
     const presetsIntensidade = {
-        baixa: { qtdParticulas: 8, opacidadeBase: 0.16, brilhoMult: 0.55, qtdLuzes: 12, tamanhoExtra: -1 },
-        media: { qtdParticulas: 16, opacidadeBase: 0.30, brilhoMult: 1.0, qtdLuzes: 18, tamanhoExtra: 0 },
-        alta: { qtdParticulas: 30, opacidadeBase: 0.48, brilhoMult: 1.45, qtdLuzes: 24, tamanhoExtra: 2 }
+        baixa: { qtdParticulas: 10, opacidadeBase: 0.20, brilhoMult: 0.55, qtdLuzes: 12, tamanhoExtra: -1 },
+        media: { qtdParticulas: 20, opacidadeBase: 0.34, brilhoMult: 1.0, qtdLuzes: 18, tamanhoExtra: 0 },
+        alta: { qtdParticulas: 34, opacidadeBase: 0.52, brilhoMult: 1.45, qtdLuzes: 24, tamanhoExtra: 2 }
     };
     const intCfg = presetsIntensidade[nivel] || presetsIntensidade.media;
 
@@ -102,13 +258,12 @@ function aplicarTemaEvento(tema, intensidade) {
         },
         reveillon: {
             luzes: ['#fde047', '#f59e0b', '#fef08a', '#ffffff'],
-            simbolos: ['✦', '★', '•'],
-            coresParticulas: ['#fde047', '#fef08a', '#fbbf24']
+            fogos: true
         },
         carnaval: {
-            luzes: ['#f43f5e', '#facc15', '#22c55e', '#38bdf8', '#a855f7'],
-            simbolos: ['●', '◆', '★'],
-            coresParticulas: ['#f43f5e', '#facc15', '#22c55e', '#38bdf8', '#c084fc']
+            luzes: ['#f43f5e', '#facc15', '#22c55e', '#38bdf8', '#a855f7', '#fb923c'],
+            carnavalEspecial: true,
+            coresParticulas: ['#f43f5e', '#facc15', '#22c55e', '#38bdf8', '#c084fc', '#fb923c']
         },
         pascoa: {
             luzes: ['#f9a8d4', '#fde68a', '#a7f3d0', '#bfdbfe'],
@@ -156,6 +311,56 @@ function aplicarTemaEvento(tema, intensidade) {
         });
     }
 
+    if (cfg.fogos) {
+        iniciarFogosInteracao(particulas, nivel);
+        return;
+    }
+
+    if (cfg.carnavalEspecial) {
+        const qtdConfetes = Math.round(intCfg.qtdParticulas * 0.7);
+        for (let i = 0; i < qtdConfetes; i++) {
+            const c = document.createElement('span');
+            c.className = `carnaval-confete${i % 3 === 0 ? ' redondo' : ''}`;
+            const cor = cfg.coresParticulas[i % cfg.coresParticulas.length];
+            const w = i % 3 === 0 ? (7 + (i % 4) * 2) : (8 + (i % 4) * 2);
+            const h = i % 3 === 0 ? w : (4 + (i % 3) * 2);
+            c.style.width = `${w}px`;
+            c.style.height = `${h}px`;
+            c.style.background = cor;
+            c.style.left = `${((i * (94 / qtdConfetes) + (i % 5) * 1.5 + 2) % 96).toFixed(1)}%`;
+            c.style.animationDuration = `${6.5 + (i % 5) * 1.5}s`;
+            c.style.animationDelay = `${-(i * 0.75).toFixed(2)}s`;
+            c.style.opacity = `${Math.min(0.88, intCfg.opacidadeBase + 0.16).toFixed(2)}`;
+            particulas.appendChild(c);
+        }
+        const qtdSerp = Math.max(4, Math.round(intCfg.qtdParticulas * 0.2));
+        for (let i = 0; i < qtdSerp; i++) {
+            const s = document.createElement('span');
+            s.className = 'carnaval-serpentina';
+            const cor = cfg.coresParticulas[(i + 2) % cfg.coresParticulas.length];
+            s.style.background = `linear-gradient(180deg, ${cor}, #ffffffaa, ${cor})`;
+            s.style.left = `${((i * (90 / qtdSerp) + 4) % 95).toFixed(1)}%`;
+            s.style.animationDuration = `${8.5 + (i % 4) * 1.7}s`;
+            s.style.animationDelay = `${-(i * 1.3).toFixed(2)}s`;
+            s.style.opacity = `${Math.min(0.75, intCfg.opacidadeBase + 0.12).toFixed(2)}`;
+            particulas.appendChild(s);
+        }
+        const simbs = ['🎭', '🎉', '🎭', '🎶', '✨'];
+        const qtdM = nivel === 'baixa' ? 4 : (nivel === 'alta' ? 9 : 6);
+        for (let i = 0; i < qtdM; i++) {
+            const m = document.createElement('span');
+            m.className = 'carnaval-mascara';
+            m.textContent = simbs[i % simbs.length];
+            m.style.left = `${((i * (88 / qtdM) + 5) % 93).toFixed(1)}%`;
+            m.style.fontSize = `${17 + (i % 3) * 4 + Math.max(0, intCfg.tamanhoExtra)}px`;
+            m.style.animationDuration = `${11 + (i % 4) * 2.4}s`;
+            m.style.animationDelay = `${-(i * 1.8).toFixed(2)}s`;
+            m.style.opacity = `${Math.min(0.72, intCfg.opacidadeBase + 0.14).toFixed(2)}`;
+            particulas.appendChild(m);
+        }
+        return;
+    }
+
     for (let i = 0; i < intCfg.qtdParticulas; i++) {
         const p = document.createElement('span');
         p.className = 'evento-particula';
@@ -168,6 +373,32 @@ function aplicarTemaEvento(tema, intensidade) {
         p.style.opacity = `${Math.min(0.85, intCfg.opacidadeBase + (i % 4) * 0.08).toFixed(2)}`;
         particulas.appendChild(p);
     }
+}
+
+function interacaoAbrirVitrineAlbuns(event) {
+    if (!Array.isArray(albunsGoogleDashboard) || albunsGoogleDashboard.length <= 1) {
+        return true;
+    }
+    if (event) event.preventDefault();
+    const modal = document.getElementById('interacao-modal-albuns');
+    const grid = document.getElementById('interacao-albuns-grid');
+    if (!modal || !grid) return true;
+    grid.innerHTML = albunsGoogleDashboard.map(alb => `
+        <a class="album-vitrine-card" href="${escapeHtml(alb.url)}" target="_blank" rel="noopener noreferrer" onclick="interacaoFecharVitrineAlbuns()">
+            <span class="album-vitrine-icone">📸</span>
+            <span class="album-vitrine-info">
+                <strong>${escapeHtml(alb.nome)}</strong>
+                <small>Abrir no Google Fotos ↗</small>
+            </span>
+        </a>
+    `).join('');
+    modal.classList.add('aberto');
+    return false;
+}
+
+function interacaoFecharVitrineAlbuns() {
+    const modal = document.getElementById('interacao-modal-albuns');
+    if (modal) modal.classList.remove('aberto');
 }
 
 // =========================================================================
@@ -206,20 +437,23 @@ function renderizarInterfaceInteracao() {
     if (subEl) subEl.textContent = INTERACAO_CONFIG.textos?.subtitulo || INTERACAO_CONFIG_PADRAO.textos.subtitulo;
     if (rodEl) rodEl.textContent = INTERACAO_CONFIG.textos?.rodape || INTERACAO_CONFIG_PADRAO.textos.rodape;
 
-    aplicarTemaEvento(INTERACAO_CONFIG.temaEvento || 'nenhum', INTERACAO_CONFIG.intensidadeTema || 'media');
+    const temaRes = resolverTemaAtivoInteracao();
+    aplicarTemaEvento(temaRes.tema, temaRes.intensidade);
 
     // Botões
     const listaEl = document.getElementById('interacao-button-list');
     if (listaEl) {
         const botoesVisiveis = (INTERACAO_CONFIG.botoes || []).filter(b => b.visivel !== false);
         listaEl.innerHTML = botoesVisiveis.map(b => {
-            const href = (b.sincronizarDashboardGaleria && albumUrlDashboard) ? albumUrlDashboard : (b.url || '#');
+            const ehGaleriaSync = Boolean(b.sincronizarDashboardGaleria || b.id === 'btn-galeria-fotos');
+            const href = (ehGaleriaSync && albumUrlDashboard) ? albumUrlDashboard : (b.url || '#');
+            const onclickAttr = ehGaleriaSync ? ' onclick="return interacaoAbrirVitrineAlbuns(event)"' : '';
             const estilo = b.estilo || 'neutro';
             const imagemUrl = obterImagemBotao(b);
 
             if (imagemUrl) {
                 return `
-                    <a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="btn btn-${escapeHtml(estilo)} btn-com-imagem">
+                    <a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer"${onclickAttr} class="btn btn-${escapeHtml(estilo)} btn-com-imagem">
                         <img src="${escapeHtml(imagemUrl)}" alt="" class="btn-bg-img" aria-hidden="true" loading="eager">
                         <span class="btn-scrim" aria-hidden="true"></span>
                         <span class="btn-label">
@@ -236,7 +470,7 @@ function renderizarInterfaceInteracao() {
                 ? `<i class="${escapeHtml(iconeRaw)}"></i>`
                 : `<span>${escapeHtml(iconeRaw)}</span>`;
             return `
-                <a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="btn btn-${escapeHtml(estilo)}">
+                <a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer"${onclickAttr} class="btn btn-${escapeHtml(estilo)}">
                     <span class="btn-icon">${iconeHtml}</span>
                     <span class="btn-label">
                         <strong>${escapeHtml(b.titulo)}</strong>
@@ -712,16 +946,41 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     renderizarInterfaceInteracao();
 
-    // Sincroniza álbum do Google Fotos e range da Fila com o config.json do Dashboard (GET)
+    // Sincroniza álbuns do Google Fotos, temas/agendamento e range da Fila com o config.json do Dashboard (GET)
     fetch(`https://cobelp53.github.io/dashboard/config.json?v=${Date.now()}`, { cache: 'no-store' })
         .then(res => res.ok ? res.json() : null)
         .then(cfg => {
-            const albumUrl = cfg?.CONFIG_GLOBAL?.galeria?.albumGoogleFotos;
+            const cg = cfg?.CONFIG_GLOBAL;
+            if (!cg) return;
+
+            dashboardTemaConfig = {
+                temaEvento: cg.temaEvento,
+                intensidadeTema: cg.intensidadeTema,
+                agendamentoTemas: Array.isArray(cg.agendamentoTemas) ? cg.agendamentoTemas : []
+            };
+
+            const albumUrl = cg.galeria?.albumGoogleFotos;
             if (albumUrl && albumUrl.trim().startsWith('http')) {
                 albumUrlDashboard = albumUrl.trim();
-                renderizarInterfaceInteracao();
             }
-            const cfgFila = cfg?.CONFIG_GLOBAL?.fila;
+
+            const listaAlbuns = [];
+            const vistos = new Set();
+            (Array.isArray(cg.galeria?.albuns) ? cg.galeria.albuns : []).forEach(a => {
+                const u = String(a?.url || '').trim();
+                if (u && /^https?:\/\//i.test(u) && !vistos.has(u)) {
+                    vistos.add(u);
+                    listaAlbuns.push({ nome: String(a.nome || 'Álbum COBEL').trim(), url: u });
+                }
+            });
+            if (albumUrlDashboard && !vistos.has(albumUrlDashboard)) {
+                listaAlbuns.unshift({ nome: cg.galeria?.titulo || '📸 Momentos P-53 (Principal)', url: albumUrlDashboard });
+            }
+            albunsGoogleDashboard = listaAlbuns;
+
+            renderizarInterfaceInteracao();
+
+            const cfgFila = cg.fila;
             if (cfgFila) {
                 if (cfgFila.urlAppsScriptFila) filaConfigAtual.urlAppsScriptFila = cfgFila.urlAppsScriptFila;
                 if (Number(cfgFila.limiteMaximo) >= 5) filaConfigAtual.limiteMaximo = Number(cfgFila.limiteMaximo);
@@ -732,5 +991,13 @@ document.addEventListener("DOMContentLoaded", async () => {
         .finally(() => {
             atualizarFilaInteracao();
             setInterval(atualizarFilaInteracao, 30000);
+            setInterval(() => {
+                const res = resolverTemaAtivoInteracao();
+                const atualT = document.body.getAttribute('data-tema-evento') || '';
+                const atualI = document.body.getAttribute('data-tema-intensidade') || '';
+                if (atualT !== res.tema || atualI !== res.intensidade) {
+                    aplicarTemaEvento(res.tema, res.intensidade);
+                }
+            }, 60000);
         });
 });

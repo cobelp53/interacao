@@ -850,3 +850,153 @@ body[data-tema-evento="junina"] .container {
     color: #ffffff;
     font-size: 12px;
 }
+
+/* =========================================================================
+   🎆 FOGOS DE ARTIFÍCIO (RÉVEILLON) & 🎭 CARNAVAL (CONFETES, SERPENTINAS, MÁSCARAS)
+   ========================================================================= */
+.tema-fogos-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 8;
+}
+
+.carnaval-confete {
+    position: absolute;
+    top: -24px;
+    border-radius: 2px;
+    pointer-events: none;
+    user-select: none;
+    animation: carnavalConfeteCair linear infinite;
+    will-change: transform;
+}
+
+.carnaval-confete.redondo { border-radius: 50%; }
+
+.carnaval-serpentina {
+    position: absolute;
+    top: -32px;
+    width: 5px;
+    height: 22px;
+    border-radius: 999px;
+    pointer-events: none;
+    user-select: none;
+    animation: carnavalSerpentinaCair ease-in-out infinite;
+    will-change: transform;
+}
+
+.carnaval-mascara {
+    position: absolute;
+    top: -36px;
+    pointer-events: none;
+    user-select: none;
+    filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.35));
+    animation: carnavalMascaraFlutuar ease-in-out infinite;
+    will-change: transform;
+}
+
+@keyframes carnavalConfeteCair {
+    0% { transform: translate3d(0, -15px, 0) rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
+    50% { transform: translate3d(20px, 52vh, 0) rotateX(360deg) rotateY(180deg) rotateZ(200deg); }
+    100% { transform: translate3d(-16px, 106vh, 0) rotateX(720deg) rotateY(360deg) rotateZ(400deg); }
+}
+
+@keyframes carnavalSerpentinaCair {
+    0% { transform: translate3d(0, -20px, 0) rotate(-18deg) skewX(8deg); }
+    50% { transform: translate3d(22px, 52vh, 0) rotate(22deg) skewX(-10deg); }
+    100% { transform: translate3d(-14px, 106vh, 0) rotate(-18deg) skewX(8deg); }
+}
+
+@keyframes carnavalMascaraFlutuar {
+    0% { transform: translate3d(0, -30px, 0) rotate(-12deg) scale(0.95); }
+    50% { transform: translate3d(16px, 52vh, 0) rotate(14deg) scale(1.06); }
+    100% { transform: translate3d(-14px, 108vh, 0) rotate(-10deg) scale(0.95); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .carnaval-confete, .carnaval-serpentina, .carnaval-mascara { animation: none !important; }
+}
+
+/* =========================================================================
+   📸 MODAL VITRINE DE ÁLBUNS GOOGLE FOTOS
+   ========================================================================= */
+.albuns-modal-caixa {
+    background: #0f172a;
+    color: #f8fafc;
+    width: min(520px, 94vw);
+    max-height: 84vh;
+    border-radius: 18px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.albuns-modal-topo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 18px;
+    background: linear-gradient(135deg, #004b87, #0369a1);
+}
+
+.albuns-modal-topo h3 {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 800;
+}
+
+.albuns-modal-topo p {
+    margin: 2px 0 0;
+    font-size: 0.8rem;
+    opacity: 0.88;
+}
+
+.albuns-btn-fechar {
+    background: rgba(255, 255, 255, 0.18);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.albuns-vitrine-grid {
+    padding: 16px;
+    overflow-y: auto;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+}
+
+.album-vitrine-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    text-decoration: none;
+    color: #f8fafc;
+    transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+}
+
+.album-vitrine-card:hover {
+    transform: translateY(-2px);
+    background: rgba(56, 189, 248, 0.16);
+    border-color: rgba(125, 211, 252, 0.55);
+}
+
+.album-vitrine-icone { font-size: 1.5rem; flex-shrink: 0; }
+.album-vitrine-info { flex: 1; min-width: 0; }
+.album-vitrine-info strong { display: block; font-size: 0.96rem; font-weight: 700; }
+.album-vitrine-info small { display: block; font-size: 0.78rem; color: #7dd3fc; margin-top: 2px; }

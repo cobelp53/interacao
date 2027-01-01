@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=3.2">
+    <link rel="stylesheet" href="style.css?v=3.3">
 </head>
 <body>
     <!-- Camadas de temas sazonais (Natal, Réveillon, Carnaval, Páscoa, Festa Junina) -->
@@ -124,8 +124,8 @@
                             <select id="adm-tema-evento" onchange="aplicarTemaEvento(this.value, document.getElementById('adm-tema-intensidade').value)">
                                 <option value="nenhum">⚪ Nenhum (Padrão)</option>
                                 <option value="natal">🎄 Natal (pisca-pisca e neve)</option>
-                                <option value="reveillon">🎆 Réveillon (estrelas douradas)</option>
-                                <option value="carnaval">🎭 Carnaval (confetes coloridos)</option>
+                                <option value="reveillon">🎆 Réveillon (fogos de artifício)</option>
+                                <option value="carnaval">🎭 Carnaval (confetes e máscaras)</option>
                                 <option value="pascoa">🐰 Páscoa (tons pastel)</option>
                                 <option value="junina">🌽 Festa Junina (bandeirinhas)</option>
                             </select>
@@ -199,6 +199,20 @@
         </div>
     </div>
 
-    <script src="script.js?v=3.2"></script>
+    <!-- MODAL VITRINE DE ÁLBUNS GOOGLE FOTOS (SINCRONIZADO COM O DASHBOARD) -->
+    <div id="interacao-modal-albuns" class="admin-overlay" onclick="if(event.target === this) interacaoFecharVitrineAlbuns()">
+        <div class="albuns-modal-caixa" role="dialog" aria-modal="true" aria-labelledby="interacao-albuns-titulo">
+            <div class="albuns-modal-topo">
+                <div>
+                    <h3 id="interacao-albuns-titulo">📸 Álbuns de Fotos — COBEL P-53</h3>
+                    <p>Escolha um álbum abaixo para abrir no Google Fotos</p>
+                </div>
+                <button type="button" class="albuns-btn-fechar" onclick="interacaoFecharVitrineAlbuns()" aria-label="Fechar">✕</button>
+            </div>
+            <div id="interacao-albuns-grid" class="albuns-vitrine-grid"></div>
+        </div>
+    </div>
+
+    <script src="script.js?v=3.3"></script>
 </body>
 </html>
