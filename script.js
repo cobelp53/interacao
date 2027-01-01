@@ -90,7 +90,6 @@ function pararFogosInteracao() {
 
 function iniciarFogosInteracao(container, nivel) {
     pararFogosInteracao();
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const canvas = document.createElement('canvas');
     canvas.className = 'tema-fogos-canvas';
     container.appendChild(canvas);

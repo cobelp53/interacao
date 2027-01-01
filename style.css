@@ -461,8 +461,8 @@ footer {
     overflow: hidden;
 }
 
-.evento-particulas-layer { z-index: 10050; }
-.evento-borda-layer { z-index: 10051; }
+.evento-particulas-layer { z-index: 200000; }
+.evento-borda-layer { z-index: 200001; }
 
 body[data-tema-evento="natal"] .evento-particulas-layer,
 body[data-tema-evento="natal"] .evento-borda-layer,
@@ -860,7 +860,7 @@ body[data-tema-evento="junina"] .container {
     width: 100%;
     height: 100%;
     pointer-events: none;
-    z-index: 10050;
+    z-index: 200000;
 }
 
 .carnaval-confete {
@@ -922,7 +922,7 @@ body[data-tema-evento="junina"] .container {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .carnaval-confete, .carnaval-serpentina, .carnaval-mascara { animation: none !important; }
+    .carnaval-confete, .carnaval-serpentina, .carnaval-mascara { animation-duration: 18s !important; }
 }
 
 /* =========================================================================
