@@ -257,16 +257,13 @@ function aplicarTemaEvento(tema, intensidade) {
             coresParticulas: ['#e0f2fe', '#ffffff', '#bae6fd']
         },
         reveillon: {
-            luzes: ['#fde047', '#f59e0b', '#fef08a', '#ffffff'],
             fogos: true
         },
         carnaval: {
-            luzes: ['#f43f5e', '#facc15', '#22c55e', '#38bdf8', '#a855f7', '#fb923c'],
             carnavalEspecial: true,
             coresParticulas: ['#f43f5e', '#facc15', '#22c55e', '#38bdf8', '#c084fc', '#fb923c']
         },
         pascoa: {
-            luzes: ['#f9a8d4', '#fde68a', '#a7f3d0', '#bfdbfe'],
             simbolos: ['✦', '•', '✿'],
             coresParticulas: ['#fbcfe8', '#fef08a', '#a7f3d0', '#ddd6fe']
         },
