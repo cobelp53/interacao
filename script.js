@@ -317,45 +317,46 @@ function aplicarTemaEvento(tema, intensidade) {
     }
 
     if (cfg.carnavalEspecial) {
-        const qtdConfetes = Math.round(intCfg.qtdParticulas * 0.7);
+        const qtdConfetes = Math.max(16, Math.round(intCfg.qtdParticulas * 0.85));
         for (let i = 0; i < qtdConfetes; i++) {
             const c = document.createElement('span');
             c.className = `carnaval-confete${i % 3 === 0 ? ' redondo' : ''}`;
             const cor = cfg.coresParticulas[i % cfg.coresParticulas.length];
-            const w = i % 3 === 0 ? (7 + (i % 4) * 2) : (8 + (i % 4) * 2);
-            const h = i % 3 === 0 ? w : (4 + (i % 3) * 2);
+            const w = i % 3 === 0 ? (9 + (i % 4) * 3) : (11 + (i % 4) * 3);
+            const h = i % 3 === 0 ? w : (6 + (i % 3) * 2);
             c.style.width = `${w}px`;
             c.style.height = `${h}px`;
             c.style.background = cor;
+            c.style.boxShadow = `0 0 6px ${cor}88`;
             c.style.left = `${((i * (94 / qtdConfetes) + (i % 5) * 1.5 + 2) % 96).toFixed(1)}%`;
-            c.style.animationDuration = `${6.5 + (i % 5) * 1.5}s`;
-            c.style.animationDelay = `${-(i * 0.75).toFixed(2)}s`;
-            c.style.opacity = `${Math.min(0.88, intCfg.opacidadeBase + 0.16).toFixed(2)}`;
+            c.style.animationDuration = `${6.0 + (i % 5) * 1.4}s`;
+            c.style.animationDelay = `${-(i * 0.65).toFixed(2)}s`;
+            c.style.opacity = `${Math.min(0.94, intCfg.opacidadeBase + 0.34).toFixed(2)}`;
             particulas.appendChild(c);
         }
-        const qtdSerp = Math.max(4, Math.round(intCfg.qtdParticulas * 0.2));
+        const qtdSerp = Math.max(6, Math.round(intCfg.qtdParticulas * 0.28));
         for (let i = 0; i < qtdSerp; i++) {
             const s = document.createElement('span');
             s.className = 'carnaval-serpentina';
             const cor = cfg.coresParticulas[(i + 2) % cfg.coresParticulas.length];
-            s.style.background = `linear-gradient(180deg, ${cor}, #ffffffaa, ${cor})`;
+            s.style.background = `linear-gradient(180deg, ${cor}, #ffffffcc, ${cor})`;
             s.style.left = `${((i * (90 / qtdSerp) + 4) % 95).toFixed(1)}%`;
-            s.style.animationDuration = `${8.5 + (i % 4) * 1.7}s`;
-            s.style.animationDelay = `${-(i * 1.3).toFixed(2)}s`;
-            s.style.opacity = `${Math.min(0.75, intCfg.opacidadeBase + 0.12).toFixed(2)}`;
+            s.style.animationDuration = `${8.0 + (i % 4) * 1.6}s`;
+            s.style.animationDelay = `${-(i * 1.2).toFixed(2)}s`;
+            s.style.opacity = `${Math.min(0.88, intCfg.opacidadeBase + 0.28).toFixed(2)}`;
             particulas.appendChild(s);
         }
         const simbs = ['🎭', '🎉', '🎭', '🎶', '✨'];
-        const qtdM = nivel === 'baixa' ? 4 : (nivel === 'alta' ? 9 : 6);
+        const qtdM = nivel === 'baixa' ? 5 : (nivel === 'alta' ? 11 : 7);
         for (let i = 0; i < qtdM; i++) {
             const m = document.createElement('span');
             m.className = 'carnaval-mascara';
             m.textContent = simbs[i % simbs.length];
             m.style.left = `${((i * (88 / qtdM) + 5) % 93).toFixed(1)}%`;
-            m.style.fontSize = `${17 + (i % 3) * 4 + Math.max(0, intCfg.tamanhoExtra)}px`;
-            m.style.animationDuration = `${11 + (i % 4) * 2.4}s`;
-            m.style.animationDelay = `${-(i * 1.8).toFixed(2)}s`;
-            m.style.opacity = `${Math.min(0.72, intCfg.opacidadeBase + 0.14).toFixed(2)}`;
+            m.style.fontSize = `${22 + (i % 3) * 5 + Math.max(0, intCfg.tamanhoExtra)}px`;
+            m.style.animationDuration = `${10 + (i % 4) * 2.2}s`;
+            m.style.animationDelay = `${-(i * 1.6).toFixed(2)}s`;
+            m.style.opacity = `${Math.min(0.88, intCfg.opacidadeBase + 0.30).toFixed(2)}`;
             particulas.appendChild(m);
         }
         return;
