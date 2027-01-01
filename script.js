@@ -76,6 +76,10 @@ let fogosInteracaoRafId = null;
 let fogosInteracaoResizeHandler = null;
 let dashboardTemaConfig = null;
 let albunsGoogleDashboard = [];
+let filmesVotacaoInteracao = [];
+let filmesInteracaoRafId = null;
+let filmesInteracaoPausado = false;
+let filmesInteracaoTimerRetomar = null;
 
 function pararFogosInteracao() {
     if (fogosInteracaoRafId) {
@@ -442,11 +446,31 @@ function renderizarInterfaceInteracao() {
     if (listaEl) {
         const botoesVisiveis = (INTERACAO_CONFIG.botoes || []).filter(b => b.visivel !== false);
         listaEl.innerHTML = botoesVisiveis.map(b => {
+            const ehCinema = b.id === 'btn-cinema' || b.estilo === 'cinema';
             const ehGaleriaSync = Boolean(b.sincronizarDashboardGaleria || b.id === 'btn-galeria-fotos');
             const href = (ehGaleriaSync && albumUrlDashboard) ? albumUrlDashboard : (b.url || '#');
             const onclickAttr = ehGaleriaSync ? ' onclick="return interacaoAbrirVitrineAlbuns(event)"' : '';
             const estilo = b.estilo || 'neutro';
             const imagemUrl = obterImagemBotao(b);
+
+            if (ehCinema) {
+                return `
+                    <div class="btn-cinema-vitrine-card">
+                        <div class="btn-cinema-vitrine-topo">
+                            <div class="btn-cinema-vitrine-titulos">
+                                <strong>🎬 ${escapeHtml(b.titulo || 'Votação do Cine Pipoca')}</strong>
+                                <small>Toque no filme para ver o trailer no YouTube</small>
+                            </div>
+                            <a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="btn-cinema-votar-link" title="Abrir formulário de votação de filmes">🗳️ Votar ↗</a>
+                        </div>
+                        <div class="interacao-filmes-viewport" id="interacao-filmes-viewport">
+                            <div class="interacao-filmes-track" id="interacao-filmes-track">
+                                ${gerarHtmlFilmesInteracao()}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
 
             if (imagemUrl) {
                 return `
@@ -479,7 +503,7 @@ function renderizarInterfaceInteracao() {
         }).join('');
 
         // Efeito cascata suave
-        listaEl.querySelectorAll('.btn').forEach((botao, index) => {
+        listaEl.querySelectorAll('.btn, .btn-cinema-vitrine-card').forEach((botao, index) => {
             botao.style.opacity = "0";
             botao.style.transform = "translateY(14px)";
             botao.style.transition = "opacity 0.4s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1)";
@@ -492,6 +516,8 @@ function renderizarInterfaceInteracao() {
                 }, 420);
             }, index * 85);
         });
+
+        iniciarAutoScrollFilmesInteracao();
     }
 
     // Telefones úteis
@@ -923,6 +949,100 @@ async function interacaoSalvarConfigNoGithub() {
     }
 }
 
+function gerarHtmlFilmesInteracao() {
+    const validos = (filmesVotacaoInteracao || []).filter(f => f && f.nome);
+    if (validos.length === 0) {
+        return `<div class="interacao-filmes-vazio">⏳ Carregando filmes em votação...</div>`;
+    }
+    const listaLoop = validos.length >= 2 ? [...validos, ...validos] : validos;
+    return listaLoop.map(f => {
+        const termoTrailer = `${f.titulo_original || f.nome}${f.ano ? ' ' + f.ano : ''} official trailer`;
+        const urlTrailer = f.trailer || `https://www.youtube.com/results?search_query=${encodeURIComponent(termoTrailer)}`;
+        const nomeEsc = escapeHtml(f.nome);
+        const imgHtml = f.poster
+            ? `<img src="${escapeHtml(f.poster)}" alt="${nomeEsc}" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+               <div class="interacao-filme-fallback" style="display:none;"><span>🎬</span><span>${nomeEsc}</span></div>`
+            : `<div class="interacao-filme-fallback"><span>🎬</span><span>${nomeEsc}</span></div>`;
+        return `
+            <a class="interacao-filme-card" href="${escapeHtml(urlTrailer)}" target="_blank" rel="noopener noreferrer" title="▶ Assistir trailer de ${nomeEsc} no YouTube">
+                ${imgHtml}
+                <span class="interacao-filme-trailer-tag">▶ Trailer</span>
+                <div class="interacao-filme-nome">${nomeEsc}</div>
+            </a>
+        `;
+    }).join('');
+}
+
+function iniciarAutoScrollFilmesInteracao() {
+    if (filmesInteracaoRafId) {
+        cancelAnimationFrame(filmesInteracaoRafId);
+        filmesInteracaoRafId = null;
+    }
+    const viewport = document.getElementById('interacao-filmes-viewport');
+    const track = document.getElementById('interacao-filmes-track');
+    if (!viewport || !track || filmesVotacaoInteracao.length < 2) return;
+
+    const pausar = () => {
+        filmesInteracaoPausado = true;
+        if (filmesInteracaoTimerRetomar) clearTimeout(filmesInteracaoTimerRetomar);
+    };
+    const retomar = () => {
+        if (filmesInteracaoTimerRetomar) clearTimeout(filmesInteracaoTimerRetomar);
+        filmesInteracaoTimerRetomar = setTimeout(() => { filmesInteracaoPausado = false; }, 2800);
+    };
+
+    if (!viewport.dataset.scrollBound) {
+        viewport.dataset.scrollBound = '1';
+        viewport.addEventListener('touchstart', pausar, { passive: true });
+        viewport.addEventListener('touchend', retomar, { passive: true });
+        viewport.addEventListener('mouseenter', pausar);
+        viewport.addEventListener('mouseleave', () => { filmesInteracaoPausado = false; });
+    }
+
+    let ultimoTs = 0;
+    const passo = (ts) => {
+        if (!document.body.contains(viewport)) {
+            filmesInteracaoRafId = null;
+            return;
+        }
+        if (ultimoTs && !filmesInteracaoPausado) {
+            const dt = Math.min(ts - ultimoTs, 50);
+            viewport.scrollLeft += dt * 0.032;
+            const metade = track.scrollWidth / 2;
+            if (metade > 0 && viewport.scrollLeft >= metade) {
+                viewport.scrollLeft -= metade;
+            }
+        }
+        ultimoTs = ts;
+        filmesInteracaoRafId = requestAnimationFrame(passo);
+    };
+    filmesInteracaoRafId = requestAnimationFrame(passo);
+}
+
+async function buscarFilmesVotacaoInteracao() {
+    const ts = Date.now();
+    const urls = [
+        `https://cobelp53.github.io/dashboard/filmes_votacao.json?v=${ts}`,
+        `https://raw.githubusercontent.com/cobelp53/dashboard/main/filmes_votacao.json?v=${ts}`
+    ];
+    for (const u of urls) {
+        try {
+            const r = await fetch(u, { cache: 'no-store' });
+            if (!r.ok) continue;
+            const data = await r.json();
+            if (data && Array.isArray(data.filmes) && data.filmes.length > 0) {
+                filmesVotacaoInteracao = data.filmes;
+                const track = document.getElementById('interacao-filmes-track');
+                if (track) {
+                    track.innerHTML = gerarHtmlFilmesInteracao();
+                    iniciarAutoScrollFilmesInteracao();
+                }
+                return;
+            }
+        } catch (e) {}
+    }
+}
+
 // =========================================================================
 // 🚀 INICIALIZAÇÃO (SOMENTE GET)
 // =========================================================================
@@ -942,6 +1062,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     } catch (e) {}
 
     renderizarInterfaceInteracao();
+    buscarFilmesVotacaoInteracao();
 
     // Sincroniza álbuns do Google Fotos, temas/agendamento e range da Fila com o config.json do Dashboard (GET)
     fetch(`https://cobelp53.github.io/dashboard/config.json?v=${Date.now()}`, { cache: 'no-store' })
