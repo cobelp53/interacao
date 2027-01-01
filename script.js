@@ -77,6 +77,12 @@ let fogosInteracaoResizeHandler = null;
 let dashboardTemaConfig = null;
 let albunsGoogleDashboard = [];
 let filmesVotacaoInteracao = [];
+let rankingVotosFilmesInteracao = [];
+let votacaoConfigDashboard = {
+    sheetId: "12uZTiil0aRZ80rlE3TNEMitlSn8E2cxZk4Srbefozk4",
+    sheetName: "Respostas ao formulário 1",
+    voteColumnIndex: 1
+};
 let filmesInteracaoRafId = null;
 let filmesInteracaoPausado = false;
 let filmesInteracaoTimerRetomar = null;
@@ -458,8 +464,8 @@ function renderizarInterfaceInteracao() {
                     <div class="btn-cinema-vitrine-card">
                         <div class="btn-cinema-vitrine-topo">
                             <div class="btn-cinema-vitrine-titulos">
-                                <strong>🎬 ${escapeHtml(b.titulo || 'Votação do Cine Pipoca')}</strong>
-                                <small>Toque no filme para ver o trailer no YouTube</small>
+                                <strong>${escapeHtml(b.titulo || 'Votação do Cine Pipoca')}</strong>
+                                <small>Toque no pôster para ver o trailer</small>
                             </div>
                             <a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="btn-cinema-votar-link" title="Abrir formulário de votação de filmes">🗳️ Votar ↗</a>
                         </div>
@@ -949,6 +955,22 @@ async function interacaoSalvarConfigNoGithub() {
     }
 }
 
+function obterBadgeRankingFilmeInteracao(nomeFilme) {
+    if (!nomeFilme || !Array.isArray(rankingVotosFilmesInteracao) || rankingVotosFilmesInteracao.length === 0) return null;
+    const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
+    const alvo = norm(nomeFilme);
+    const idx = rankingVotosFilmesInteracao.findIndex(r => {
+        const rn = norm(r.nome);
+        return rn === alvo || (rn.length >= 4 && (alvo.includes(rn) || rn.includes(alvo)));
+    });
+    if (idx === -1) return null;
+    const pos = idx + 1;
+    const votos = rankingVotosFilmesInteracao[idx].votos;
+    if (pos === 1) return { texto: `👑 1º (${votos})`, isLider: true };
+    const medalha = pos === 2 ? '🥈 ' : pos === 3 ? '🥉 ' : '';
+    return { texto: `${medalha}${pos}º (${votos})`, isLider: false };
+}
+
 function gerarHtmlFilmesInteracao() {
     const validos = (filmesVotacaoInteracao || []).filter(f => f && f.nome);
     if (validos.length === 0) {
@@ -956,6 +978,9 @@ function gerarHtmlFilmesInteracao() {
     }
     const listaLoop = validos.length >= 2 ? [...validos, ...validos] : validos;
     return listaLoop.map(f => {
+        const rankInfo = obterBadgeRankingFilmeInteracao(f.nome);
+        const badgeHtml = rankInfo ? `<span class="interacao-filme-badge">${rankInfo.texto}</span>` : '';
+        const isLider = Boolean(rankInfo && rankInfo.isLider);
         const termoTrailer = `${f.titulo_original || f.nome}${f.ano ? ' ' + f.ano : ''} official trailer`;
         const urlTrailer = f.trailer || `https://www.youtube.com/results?search_query=${encodeURIComponent(termoTrailer)}`;
         const nomeEsc = escapeHtml(f.nome);
@@ -964,7 +989,8 @@ function gerarHtmlFilmesInteracao() {
                <div class="interacao-filme-fallback" style="display:none;"><span>🎬</span><span>${nomeEsc}</span></div>`
             : `<div class="interacao-filme-fallback"><span>🎬</span><span>${nomeEsc}</span></div>`;
         return `
-            <a class="interacao-filme-card" href="${escapeHtml(urlTrailer)}" target="_blank" rel="noopener noreferrer" title="▶ Assistir trailer de ${nomeEsc} no YouTube">
+            <a class="interacao-filme-card${isLider ? ' filme-lider' : ''}" href="${escapeHtml(urlTrailer)}" target="_blank" rel="noopener noreferrer" title="▶ Assistir trailer de ${nomeEsc} no YouTube">
+                ${badgeHtml}
                 ${imgHtml}
                 <span class="interacao-filme-trailer-tag">▶ Trailer</span>
                 <div class="interacao-filme-nome">${nomeEsc}</div>
@@ -982,21 +1008,32 @@ function iniciarAutoScrollFilmesInteracao() {
     const track = document.getElementById('interacao-filmes-track');
     if (!viewport || !track || filmesVotacaoInteracao.length < 2) return;
 
+    let scrollFloat = viewport.scrollLeft || 0;
+
     const pausar = () => {
         filmesInteracaoPausado = true;
         if (filmesInteracaoTimerRetomar) clearTimeout(filmesInteracaoTimerRetomar);
     };
     const retomar = () => {
+        scrollFloat = viewport.scrollLeft;
         if (filmesInteracaoTimerRetomar) clearTimeout(filmesInteracaoTimerRetomar);
-        filmesInteracaoTimerRetomar = setTimeout(() => { filmesInteracaoPausado = false; }, 2800);
+        filmesInteracaoTimerRetomar = setTimeout(() => {
+            scrollFloat = viewport.scrollLeft;
+            filmesInteracaoPausado = false;
+        }, 2500);
     };
 
     if (!viewport.dataset.scrollBound) {
         viewport.dataset.scrollBound = '1';
         viewport.addEventListener('touchstart', pausar, { passive: true });
         viewport.addEventListener('touchend', retomar, { passive: true });
+        viewport.addEventListener('pointerdown', pausar, { passive: true });
+        viewport.addEventListener('pointerup', retomar, { passive: true });
         viewport.addEventListener('mouseenter', pausar);
-        viewport.addEventListener('mouseleave', () => { filmesInteracaoPausado = false; });
+        viewport.addEventListener('mouseleave', () => {
+            scrollFloat = viewport.scrollLeft;
+            filmesInteracaoPausado = false;
+        });
     }
 
     let ultimoTs = 0;
@@ -1007,16 +1044,46 @@ function iniciarAutoScrollFilmesInteracao() {
         }
         if (ultimoTs && !filmesInteracaoPausado) {
             const dt = Math.min(ts - ultimoTs, 50);
-            viewport.scrollLeft += dt * 0.032;
+            scrollFloat += dt * 0.042;
             const metade = track.scrollWidth / 2;
-            if (metade > 0 && viewport.scrollLeft >= metade) {
-                viewport.scrollLeft -= metade;
+            if (metade > 0 && scrollFloat >= metade) {
+                scrollFloat -= metade;
             }
+            viewport.scrollLeft = Math.floor(scrollFloat);
         }
         ultimoTs = ts;
         filmesInteracaoRafId = requestAnimationFrame(passo);
     };
     filmesInteracaoRafId = requestAnimationFrame(passo);
+}
+
+async function buscarRankingVotosFilmesInteracao() {
+    const { sheetId, sheetName, voteColumnIndex } = votacaoConfigDashboard;
+    if (!sheetId || !sheetName) return;
+    try {
+        const url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(sheetName)}&_cb=${Date.now()}`;
+        const resp = await fetch(url, { cache: 'no-store' });
+        if (!resp.ok) return;
+        const text = await resp.text();
+        const jsonString = text.substring(47).slice(0, -2);
+        const data = JSON.parse(jsonString);
+        const rows = data?.table?.rows || [];
+        const contagem = {};
+        rows.forEach(r => {
+            const cell = r?.c?.[voteColumnIndex];
+            const val = cell && cell.v ? String(cell.v).trim() : '';
+            if (val) contagem[val] = (contagem[val] || 0) + 1;
+        });
+        rankingVotosFilmesInteracao = Object.entries(contagem)
+            .map(([nome, votos]) => ({ nome, votos }))
+            .sort((a, b) => b.votos - a.votos);
+
+        const track = document.getElementById('interacao-filmes-track');
+        if (track && filmesVotacaoInteracao.length > 0) {
+            track.innerHTML = gerarHtmlFilmesInteracao();
+            iniciarAutoScrollFilmesInteracao();
+        }
+    } catch (e) {}
 }
 
 async function buscarFilmesVotacaoInteracao() {
@@ -1098,6 +1165,12 @@ document.addEventListener("DOMContentLoaded", async () => {
 
             renderizarInterfaceInteracao();
 
+            if (cg.votacao) {
+                if (cg.votacao.sheetId) votacaoConfigDashboard.sheetId = cg.votacao.sheetId;
+                if (cg.votacao.sheetName) votacaoConfigDashboard.sheetName = cg.votacao.sheetName;
+                if (Number.isInteger(cg.votacao.voteColumnIndex)) votacaoConfigDashboard.voteColumnIndex = cg.votacao.voteColumnIndex;
+            }
+
             const cfgFila = cg.fila;
             if (cfgFila) {
                 if (cfgFila.urlAppsScriptFila) filaConfigAtual.urlAppsScriptFila = cfgFila.urlAppsScriptFila;
@@ -1108,7 +1181,9 @@ document.addEventListener("DOMContentLoaded", async () => {
         .catch(() => {})
         .finally(() => {
             atualizarFilaInteracao();
+            buscarRankingVotosFilmesInteracao();
             setInterval(atualizarFilaInteracao, 30000);
+            setInterval(buscarRankingVotosFilmesInteracao, 30000);
             setInterval(() => {
                 const res = resolverTemaAtivoInteracao();
                 const atualT = document.body.getAttribute('data-tema-evento') || '';

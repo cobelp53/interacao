@@ -1032,21 +1032,25 @@ body[data-tema-evento="junina"] .container {
 .btn-cinema-vitrine-titulos {
     min-width: 0;
     flex: 1;
+    text-align: left;
 }
 
 .btn-cinema-vitrine-titulos strong {
     display: block;
-    font-size: 15.5px;
-    font-weight: 800;
-    color: #fef08a;
+    font-size: 16.5px;
+    font-weight: 700;
+    color: #ffffff;
     line-height: 1.2;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
 }
 
 .btn-cinema-vitrine-titulos small {
     display: block;
-    font-size: 11.5px;
-    color: rgba(248, 250, 252, 0.8);
+    font-size: 12.5px;
+    font-weight: 400;
+    color: rgba(241, 245, 249, 0.82);
     margin-top: 2px;
+    line-height: 1.2;
 }
 
 .btn-cinema-votar-link {
@@ -1118,6 +1122,33 @@ body[data-tema-evento="junina"] .container {
     border-color: #fde047;
 }
 
+.interacao-filme-card.filme-lider {
+    border: 2.5px solid #facc15;
+    box-shadow: 0 0 14px rgba(250, 204, 21, 0.55), 0 4px 12px rgba(0, 0, 0, 0.55);
+}
+
+.interacao-filme-badge {
+    position: absolute;
+    top: 5px;
+    left: 5px;
+    z-index: 3;
+    background: rgba(15, 23, 42, 0.86);
+    color: #f8fafc;
+    font-size: 9.5px;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+    white-space: nowrap;
+}
+
+.interacao-filme-card.filme-lider .interacao-filme-badge {
+    background: linear-gradient(135deg, #facc15, #f59e0b);
+    color: #0f172a;
+    border-color: #fef08a;
+}
+
 .interacao-filme-card img {
     width: 100%;
     height: 100%;
@@ -1142,15 +1173,18 @@ body[data-tema-evento="junina"] .container {
 
 .interacao-filme-trailer-tag {
     position: absolute;
-    top: 5px;
-    right: 5px;
-    background: rgba(220, 38, 38, 0.92);
+    bottom: 34px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 3;
+    background: rgba(220, 38, 38, 0.9);
     color: #ffffff;
-    font-size: 9.5px;
+    font-size: 9px;
     font-weight: 800;
-    padding: 2px 6px;
+    padding: 2px 7px;
     border-radius: 999px;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+    white-space: nowrap;
     letter-spacing: 0.2px;
 }
 
